@@ -1,0 +1,294 @@
+.menu,
+.featured {
+  text-align: center;
+  padding: var(--section-space) 0;
+}
+
+.menu {
+  background: var(--color-night);
+}
+
+.categories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.8rem 1rem;
+  align-items: start;
+  margin-top: clamp(3rem, 5vw, 5rem);
+}
+
+.category {
+  --accent: #f05553;
+  --base: #941e47;
+  font-size: clamp(0.96rem, 1.4vw, 1.25rem);
+  font-weight: 900;
+}
+
+.category:nth-of-type(2) {
+  --base: #086760;
+  --accent: #42f0ba;
+}
+.category:nth-of-type(3) {
+  --base: #612095;
+  --accent: #d28aff;
+}
+.category:nth-of-type(4) {
+  --base: #b8256f;
+  --accent: #ff92cc;
+}
+.category:nth-of-type(5) {
+  --base: #1453a7;
+  --accent: #56deff;
+}
+.category:nth-of-type(6) {
+  --base: #a14712;
+  --accent: #ffcd38;
+}
+.category > span:last-child span {
+  color: var(--color-sun);
+}
+
+.portrait {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  margin: 0 auto 1.1rem;
+  width: min(92%, 11rem);
+  aspect-ratio: 1;
+}
+
+.portrait::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(from -10deg, #ffffff10 0deg 11deg, transparent 11deg 22deg),
+    var(--base);
+  border: 3px solid var(--accent);
+  outline: 1px dashed var(--accent);
+  outline-offset: 5px;
+}
+
+.portrait img {
+  object-fit: contain;
+  scale: 1.19;
+  translate: 0 -8%;
+  rotate: -8deg;
+  filter: brightness(1.25) saturate(1.18) drop-shadow(3px 8px 4px #01041e77);
+}
+
+.category:nth-of-type(even) img {
+  rotate: 8deg;
+}
+.category:first-child img {
+  scale: 1.04;
+}
+.category:last-of-type img {
+  filter: drop-shadow(3px 8px 4px #01041e77);
+}
+.category:hover {
+  color: var(--color-sun);
+}
+
+.featured {
+  background: var(--color-cream);
+  color: var(--color-night);
+}
+
+.products {
+  display: grid;
+  margin-top: clamp(2rem, 4vw, 4rem);
+  gap: 2rem;
+}
+
+.drink {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  align-items: center;
+  text-align: left;
+  gap: 1.2rem;
+}
+
+.drink + .drink {
+  border-top: 2px dashed #09164238;
+  padding-top: 2rem;
+}
+
+.productPhoto {
+  position: relative;
+  height: clamp(11rem, 40vw, 15rem);
+}
+
+.productPhoto::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(105%, 13.5rem);
+  aspect-ratio: 1;
+  background: var(--color-aqua);
+  border-radius: 50%;
+}
+
+.drink:nth-child(2) .productPhoto::before {
+  background: #ff988a;
+}
+.drink:last-child .productPhoto::before {
+  background: var(--color-sun);
+}
+
+.productPhoto img {
+  object-fit: contain;
+  filter: brightness(1.17) saturate(1.14) drop-shadow(0 8px 5px #360c373d);
+  rotate: -6deg;
+}
+
+.drink:nth-child(2) img {
+  rotate: 5deg;
+}
+
+.group {
+  font-size: 0.74rem;
+  letter-spacing: 0.07em;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: #a01731;
+}
+
+.details h3 {
+  font: 400 clamp(1.3rem, 2vw, 1.875rem)/1.15 var(--font-display);
+  margin: 0.4rem 0 0.65rem;
+}
+
+.details {
+  font-size: clamp(0.92rem, 1.3vw, 1.05rem);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: center;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  margin-top: auto;
+  font-size: 1.35rem;
+  font-weight: 900;
+}
+
+.actions small {
+  font-size: 0.75rem;
+}
+.actions button {
+  font-size: 0.9rem;
+  border-radius: 99px;
+  padding: 0.65rem 0.95rem;
+  color: #474657;
+  background: #e3ddcd;
+  cursor: not-allowed;
+}
+
+.actions button:enabled {
+  min-height: 2.75rem;
+  background: #c41734;
+  color: white;
+  cursor: pointer;
+}
+.actions button:enabled:hover {
+  background: #a5112d;
+}
+.actions button:focus-visible {
+  outline-color: var(--color-night);
+}
+@media (min-width: 34rem) and (max-width: 50.99rem) {
+  .category:last-child {
+    grid-column: 2;
+  }
+}
+@media (min-width: 34rem) {
+  .categories {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 3.3rem;
+  }
+}
+@media (min-width: 48rem) {
+  .products {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+  }
+  .drink {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    align-items: stretch;
+    text-align: center;
+    padding: 0 clamp(1rem, 2.3vw, 2.2rem);
+    gap: 2rem;
+  }
+  .drink + .drink {
+    border: 0;
+    border-left: 2px dashed #09164238;
+    padding-top: 0;
+  }
+  .actions {
+    justify-content: center;
+    gap: 1rem;
+  }
+  .productPhoto {
+    height: clamp(15rem, 21vw, 19rem);
+  }
+}
+@media (min-width: 51rem) {
+  .categories {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portrait img,
+  .productPhoto img {
+    transition: transform 0.3s ease;
+  }
+  .category:hover img,
+  .category:focus-visible img,
+  .drink:hover img {
+    transform: translateY(-5%) rotate(5deg);
+  }
+}
+
+.category[data-category="especialidades"] {
+  --base: #503477;
+  --accent: #ff8ec7;
+}
+.category[data-category="temporada"] {
+  --base: #8f223d;
+  --accent: #ffd64e;
+}
+.category[data-category="helados"] {
+  --base: #0b6381;
+  --accent: #7ff4f0;
+}
+.portrait svg {
+  position: absolute;
+  inset: 16%;
+  color: var(--color-cream);
+  width: 68%;
+}
+.category[data-category="especialidades"] img {
+  filter: none;
+}
+.category[data-category="botanas"] img {
+  filter: drop-shadow(3px 8px 4px #01041e77);
+}
+.category[data-category="botanas"] {
+  --base: #a14712;
+  --accent: #ffcd38;
+}
+.category[data-category="sin-alcohol"] {
+  --base: #1453a7;
+  --accent: #56deff;
+}

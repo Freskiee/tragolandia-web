@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 156">
+  <defs>
+    <linearGradient id="rim">
+      <stop stop-color="#80132c"/><stop offset=".5" stop-color="#f53740"/><stop offset="1" stop-color="#80132c"/>
+    </linearGradient>
+    <linearGradient id="surface" x2="0" y2="1">
+      <stop stop-color="#17143f"/><stop offset="1" stop-color="#64428c"/>
+    </linearGradient>
+    <path id="bulbs" d="M12 74a288 51 0 0 0 576 0" stroke-linecap="round" stroke-dasharray=".1 27" fill="none"/>
+    <filter id="glow" x="-20%" y="-60%" width="140%" height="220%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+  <path d="M8 56v37a292 53 0 0 0 584 0V56" fill="url(#rim)" stroke="#ff9431" stroke-width="4"/>
+  <ellipse cx="300" cy="55" rx="292" ry="52" fill="url(#surface)" stroke="#ffc446" stroke-width="5"/>
+  <ellipse cx="300" cy="54" rx="279" ry="45" fill="none" stroke="#e47673" stroke-width="2"/>
+  <use href="#bulbs" stroke-width="18" stroke="#ffb425" filter="url(#glow)"/>
+  <use href="#bulbs" stroke-width="11" stroke="#ffa422"/>
+  <use href="#bulbs" stroke-width="8" stroke="#fffbd4"/>
+</svg>

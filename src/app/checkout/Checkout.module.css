@@ -1,0 +1,153 @@
+.page {
+  flex: 1;
+  background: var(--color-midnight);
+  padding: clamp(2.4rem, 5vw, 4.4rem) 0 var(--section-space);
+}
+.content {
+  width: min(90%, 68rem);
+  margin: auto;
+}
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.2rem;
+  margin-top: clamp(2rem, 5vw, 3.6rem);
+  align-items: start;
+}
+.form h2 {
+  font: 400 clamp(1.35rem, 3vw, 1.75rem)/1.25 var(--font-display);
+}
+.fields {
+  display: grid;
+  gap: 1.3rem;
+  min-width: 0;
+}
+.fields label,
+.fields legend {
+  font-weight: 850;
+}
+.fields label span,
+.address,
+.note {
+  font-size: 0.93rem;
+  color: #c8d4ee;
+  font-weight: 600;
+}
+.fields input:not([type="radio"]),
+.fields textarea {
+  display: block;
+  width: 100%;
+  border-radius: 0.8rem;
+  padding: 0.84rem 1rem;
+  border: 1px solid #6375a0;
+  margin-top: 0.5rem;
+  color: white;
+  background: var(--color-night);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.fields textarea {
+  resize: vertical;
+}
+.fields ::placeholder {
+  color: #adbddc;
+}
+.fields fieldset {
+  min-width: 0;
+}
+.modes {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.65rem;
+}
+.modes label,
+.age {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  min-height: 3rem;
+}
+.modes label {
+  border: 1px solid #6375a0;
+  border-radius: 0.8rem;
+  padding: 0.8rem 0.9rem;
+  line-height: 1.25;
+  background: var(--color-night);
+}
+.modes label:has(:checked) {
+  border-color: var(--color-sun);
+  color: var(--color-sun);
+  background: #282743;
+}
+.modes input,
+.age input {
+  accent-color: var(--color-sun);
+  height: 1.25rem;
+  width: 1.25rem;
+  flex-shrink: 0;
+}
+.address {
+  margin-top: -0.45rem;
+}
+.ticket {
+  position: relative;
+  background: #111f45;
+  border: 1px solid #344a78;
+  border-top: 4px solid var(--color-fair);
+  border-radius: 1.4rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  padding-bottom: 1.7rem;
+  box-shadow: 0 12px 32px #020a262b;
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-bottom: 1px dashed #46547a;
+  padding-bottom: 0.8rem;
+}
+.heading button {
+  font-weight: 800;
+  color: var(--color-aqua);
+  text-decoration: underline;
+  text-underline-offset: 0.22rem;
+  min-height: 2.75rem;
+}
+.shipping {
+  font-size: 0.95rem;
+  margin-top: 0.85rem;
+  color: #ffe29b;
+}
+.age {
+  font-weight: 800;
+  margin-top: 0.85rem;
+}
+.note {
+  margin-top: 1rem;
+  text-wrap: pretty;
+}
+.send {
+  width: 100%;
+  justify-content: center;
+  font-size: 1rem;
+  gap: 0.65rem;
+  margin-top: 1.3rem;
+  padding-inline: 0.8rem;
+}
+@media (min-width: 30rem) {
+  .modes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 55rem) {
+  .form {
+    grid-template-columns: 1.05fr 1fr;
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+  }
+  .fields {
+    padding-top: 1rem;
+  }
+}

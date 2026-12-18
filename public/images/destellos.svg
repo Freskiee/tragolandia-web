@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480" width="600" height="480">
+  <defs>
+    <path id="star" d="M0 -12Q1 -1 9 0 1 1 0 12 -1 1 -9 0 -1 -1 0 -12"/>
+  </defs>
+  <use href="#star" x="76" y="100" fill="#ffcf37"/>
+  <use href="#star" x="536" y="328" fill="#54deff"/>
+  <use href="#star" transform="translate(250 410) scale(.65)" fill="#fff8de"/>
+  <g fill="#ffe59f">
+    <circle cx="20" cy="254" r="1.8"/><circle cx="172" cy="122" r="1.4"/>
+    <circle cx="325" cy="302" r="1.8"/><circle cx="558" cy="50" r="2"/>
+    <circle cx="122" cy="455" r="2"/><circle cx="472" cy="212" r="1.2"/>
+    <circle cx="264" cy="66" r="1.6"/><circle cx="434" cy="385" r="2"/>
+  </g>
+  <path stroke="#ff5b69" stroke-width="4" d="m436 124 6 -9M97 339l-4 -7"/>
+  <path stroke="#55dae7" stroke-width="3" d="m284 171 6 6M377 445l5 -9"/>
+</svg>

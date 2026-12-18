@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="114" viewBox="0 0 720 114">
+  <defs>
+    <radialGradient id="glow">
+      <stop stop-color="#fff89c"/>
+      <stop offset=".2" stop-color="#ffb01a" stop-opacity=".65"/>
+      <stop offset=".5" stop-color="#ff901a" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#ff751d" stop-opacity="0"/>
+    </radialGradient>
+    <g id="bulb">
+      <path d="M-3 0h6v9h-6z" fill="#100e27"/>
+      <circle cy="13" r="23" fill="url(#glow)"/>
+      <ellipse cy="13" rx="4.8" ry="6.5" fill="#ffbb43"/>
+      <ellipse cy="13" rx="3.9" ry="5.5" fill="#fff9bd"/>
+    </g>
+  </defs>
+  <path d="M0 -32Q360 170 720 -32" fill="none" stroke="#03091d" stroke-width="4"/>
+  <use href="#bulb" x="54" y="-4"/>
+  <use href="#bulb" x="105" y="18"/>
+  <use href="#bulb" x="156" y="36"/>
+  <use href="#bulb" x="207" y="51"/>
+  <use href="#bulb" x="258" y="61"/>
+  <use href="#bulb" x="309" y="67"/>
+  <use href="#bulb" x="360" y="69"/>
+  <use href="#bulb" x="411" y="67"/>
+  <use href="#bulb" x="462" y="61"/>
+  <use href="#bulb" x="513" y="51"/>
+  <use href="#bulb" x="564" y="36"/>
+  <use href="#bulb" x="615" y="18"/>
+  <use href="#bulb" x="666" y="-4"/>
+</svg>

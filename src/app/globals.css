@@ -1,26 +1,125 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-nunito), Arial, sans-serif;
+  --font-display: var(--font-alfa), Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
+@theme static {
+  --color-night: #070e29;
+  --color-midnight: #091642;
+  --color-cream: #fff5d9;
+  --color-sun: #ffcd38;
+  --color-fair: #ed3044;
+  --color-cherry: #d9223b;
+  --color-aqua: #5bf2ef;
+}
+
+:root {
+  --brand-width: clamp(7.6rem, 32vw, 9rem);
+}
+
+@media (min-width: 60rem) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --brand-width: clamp(9.5rem, 13vw, 11.5rem);
   }
 }
 
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-night);
+  color: var(--color-cream);
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+
+.shell {
+  width: min(88%, 80rem);
+  margin-inline: auto;
+}
+
+/* Mantiene el carrito a mano al recorrer el menú sin tapar las anclas. */
+@media (min-height: 32rem) {
+  html:has(header :is([data-has-items="true"], [data-playing="true"])) {
+    scroll-padding-top: 6.75rem;
+  }
+  body > header:has(:is([data-has-items="true"], [data-playing="true"])) {
+    position: sticky;
+    top: 0;
+  }
+}
+
+button:enabled {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-aqua);
+  outline-offset: 5px;
+}
+
+::selection {
+  background: var(--color-sun);
+  color: var(--color-night);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  button,
+  a {
+    transition:
+      color 160ms,
+      background-color 160ms,
+      transform 160ms;
+  }
+}
+
+:root {
+  --section-space: clamp(3.6rem, 7vw, 6.5rem);
+}
+.fair-title {
+  text-align: center;
+  text-wrap: balance;
+  font: 400 clamp(1.8rem, 5vw, 3.7rem)/1.14 var(--font-display);
+}
+.fair-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.6rem;
+  border-radius: 99px;
+  color: var(--color-night);
+  background: var(--color-sun);
+  padding: 0.9rem 1.5rem;
+  font-weight: 900;
+  font-size: clamp(1rem, 1.45vw, 1.16rem);
+  box-shadow: 0 4px #e8821e;
+}
+.fair-link:hover {
+  background: #ffdf69;
+  transform: translateY(-2px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .fair-title {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 95%;
+    }
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0.97;
+      translate: 0 0.7rem;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
 }

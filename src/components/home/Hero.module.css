@@ -1,0 +1,214 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  /* Descuenta la altura de la marca, el espaciado y el borde de la cabecera. */
+  min-height: calc(100svh - var(--brand-width) / 2.55 - 1.5rem - 1px);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 3.8rem 0 2.75rem;
+  background:
+    radial-gradient(ellipse at 50% 78%, #1c3693 0%, transparent 54%), var(--color-midnight);
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url("/images/destellos.svg") center / 28rem auto;
+  mask-image: radial-gradient(ellipse 48% 27% at 50% 23%, transparent 68%, black);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 24px;
+  background: conic-gradient(
+      var(--color-cream) 25%,
+      var(--color-fair) 0 50%,
+      var(--color-cream) 0 75%,
+      var(--color-fair) 0
+    )
+    0 0 / 24px 24px;
+}
+
+.lights {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: min(9vw, 11rem);
+  background: url("/images/luces.svg") center top / min(50%, 57rem) auto repeat-x;
+}
+
+.content {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  gap: 1.5rem;
+}
+
+.copy {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 29rem);
+  text-align: center;
+  container-type: inline-size;
+}
+
+.location {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-aqua);
+  font-size: clamp(0.77rem, 3.4cqw, 0.94rem);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-weight: 900;
+}
+
+.title {
+  margin: 5cqw 0 7cqw;
+  font: 400 14cqw/1.06 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.012em;
+  transform: rotate(-3deg);
+  text-shadow:
+    0 0.04em #d92740,
+    0 0.075em #a40e31,
+    0.025em 0.11em #03091e;
+}
+
+.title span {
+  display: block;
+  white-space: nowrap;
+}
+.title .firstLine {
+  font-size: 1.17em;
+}
+.title .secondLine {
+  color: var(--color-sun);
+  font-size: 1.06em;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4rem;
+  padding: 0.85em 1.6em;
+  background: var(--color-sun);
+  border-radius: 99px;
+  color: var(--color-night);
+  box-shadow:
+    0 0.26em #e8821e,
+    0 0.55em 1.5em #02072066;
+  font-size: clamp(1rem, 4.2cqw, 1.24rem);
+  font-weight: 900;
+}
+
+.cta:hover {
+  transform: translateY(-3px);
+  background: #ffdd63;
+}
+.cta:active {
+  transform: translateY(2px);
+}
+
+.display {
+  width: min(104%, 30rem);
+  aspect-ratio: 1;
+  position: relative;
+}
+
+.display > * {
+  position: absolute;
+}
+
+.wheel {
+  width: 93%;
+  aspect-ratio: 520/600;
+  top: -10%;
+  right: -27%;
+  background: url("/images/rueda.svg") center / contain no-repeat;
+  opacity: 0.53;
+  filter: drop-shadow(0 0 4px #246aff);
+  mask-image: linear-gradient(black 45%, transparent 88%);
+}
+
+.stage {
+  width: 97%;
+  aspect-ratio: 600/156;
+  bottom: 0;
+  left: 1.5%;
+  background: url("/images/escenario.svg") center / contain no-repeat;
+  filter: drop-shadow(0 14px 14px #03052499);
+}
+
+.display img {
+  width: auto;
+  transform-origin: 50% 100%;
+  filter: brightness(1.28) saturate(1.28) drop-shadow(0 6px 5px #040421aa);
+}
+
+.blue {
+  height: 71%;
+  left: 12%;
+  bottom: 17%;
+  transform: rotate(-12deg);
+}
+
+.white {
+  height: 71%;
+  left: 54%;
+  bottom: 17%;
+  transform: rotate(12deg);
+}
+
+.red {
+  height: 85%;
+  left: 30%;
+  bottom: 12%;
+  transform: rotate(-2deg);
+}
+
+@media (min-width: 56.25rem) {
+  .hero {
+    padding: clamp(4.5rem, 5.8vw, 7rem) 0 clamp(3.5rem, 3.7vw, 6rem);
+    background:
+      radial-gradient(ellipse at 74% 51%, #203997 0%, transparent 53%), var(--color-midnight);
+  }
+
+  .hero::before {
+    background-size: 38rem auto;
+    mask-image: radial-gradient(ellipse 27% 38% at 26% 50%, transparent 65%, black);
+  }
+
+  .content {
+    grid-template-columns: 48% 52%;
+    gap: 0;
+  }
+
+  .copy {
+    width: 100%;
+    text-align: left;
+  }
+  .location {
+    justify-content: flex-start;
+  }
+  .title {
+    transform-origin: left bottom;
+    margin: 7cqw 0 6cqw;
+  }
+  .display {
+    width: clamp(86%, calc(100svh - 9.5vw - 6.3rem), 100%);
+  }
+  .hero::after {
+    height: 34px;
+    background-size: 34px 34px;
+  }
+}

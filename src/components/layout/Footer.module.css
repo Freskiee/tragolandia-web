@@ -1,0 +1,43 @@
+.footer {
+  background: var(--color-midnight);
+  border-top: 3px solid var(--color-sun);
+}
+.columns {
+  display: grid;
+  gap: 2.4rem;
+  padding-block: 3.25rem;
+  line-height: 1.65;
+}
+.columns h2 {
+  margin-bottom: 0.7rem;
+  color: var(--color-sun);
+  font: 400 1.22rem var(--font-display);
+}
+.columns a {
+  display: block;
+  width: fit-content;
+}
+.columns div:first-child a {
+  width: var(--brand-width);
+}
+.columns a:hover {
+  color: var(--color-aqua);
+  text-decoration: underline;
+}
+.columns dt {
+  font-weight: 900;
+}
+.columns dd {
+  margin-bottom: 0.45rem;
+  color: var(--color-aqua);
+}
+@media (min-width: 36rem) {
+  .columns {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 68rem) {
+  .columns {
+    grid-template-columns: 1fr 0.8fr 1.4fr 1.25fr;
+  }
+}
