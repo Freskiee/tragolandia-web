@@ -6,7 +6,28 @@ export type Category = {
 };
 
 export type Availability = "available" | "unavailable" | "pending";
-export type Season = { id: string; title: string; active: boolean };
+export type WindowDates = { starts_at?: string | null; ends_at?: string | null };
+export type Season = WindowDates & { id: string; title: string; active: boolean };
+export type Promotion = WindowDates & {
+  places?: string[];
+  video?: string;
+  alt?: string;
+  id: string;
+  title: string;
+  description: string;
+  terms: string | null;
+  season_id: string | null;
+  tg_media: { path: string } | null;
+};
+export type PublicCatalog = Catalog & {
+  site?: import("@/lib/site/model").Site;
+  subcategories: Record<string, string>;
+  promotions: Promotion[];
+  reels: Reel[];
+  photos: Record<string, string>;
+  song: string | null;
+  source: "supabase" | "backup";
+};
 export type Presentation = { name: string; priceMXN: number };
 
 export const alcoholFreeGroups = {
@@ -18,9 +39,10 @@ export const alcoholFreeGroups = {
   temporada: "Bebidas de temporada",
   otras: "Otras bebidas",
 } as const;
-export type Reel = { id: string; title: string };
+export type Reel = { id: string; title: string; path?: string; poster?: string };
 export type Product = {
-  subcategory?: keyof typeof alcoholFreeGroups;
+  altByPath?: Record<string, string>;
+  subcategory?: string;
   variantDetails?: Record<string, { name: string; slug: string; image: string | null }>;
   preparationVideo?: Reel;
   id: string;
@@ -44,4 +66,11 @@ export type Product = {
   active: boolean;
 };
 
-export type Catalog = { categories: Category[]; products: Product[]; seasons: Season[] };
+export type Catalog = {
+  groupsByCategory?: Record<string, Record<string, string>>;
+  freeCategories?: string[];
+  subcategories?: Record<string, string>;
+  categories: Category[];
+  products: Product[];
+  seasons: Season[];
+};

@@ -28,7 +28,20 @@ async function test(){
  await db.exec(seed);
  assert.equal(await count("pg_tables where schemaname in ('public','tg_private') and not rowsecurity"),0);
  await db.exec("insert into auth.users values ('"+admin+"'),('"+visitor+"'); insert into tg_private.admins(user_id,active) values ('"+admin+"',true)");
+ const permissions = await rows(sql("tests/permissions.sql"));
+ assert.equal(permissions.filter(p=>p.schema_name==="public").length,15);
+ assert.equal(permissions.filter(p=>p.schema_name==="tg_private").length,1);
+ for (const grant of permissions) {
+   const visible = grant.schema_name === "public";
+   assert(grant.rls && !grant.anon_write && !grant.signed_extra, grant.table_name);
+   for (const field of ["anon_read","signed_read","signed_dml","read_policy","admin_policy"]) {
+     assert.equal(grant[field],visible,grant.table_name+" / "+field);
+   }
+   assert.equal(Number(grant.policies),visible?(grant.table_name==="tg_media"?3:2):0,grant.table_name);
+ }
+ console.log("Permisos verificados en",permissions.length,"tablas.");
  await role();
+ await denied('select public.tg_is_admin()');
  const catalog=await read();
  assert.deepEqual(catalog,localCatalog);
  assert.deepEqual(Object.fromEntries((await rows("select id,title from tg_subcategories order by position")).map(r=>[r.id,r.title])),alcoholFreeGroups);
@@ -41,6 +54,7 @@ async function test(){
  await denied("select * from tg_private.admins");
  await denied("insert into storage.objects values ('tragolandia-images','catalog/test.webp')");
  await role(visitor);
+ assert.deepEqual(await rows("select public.tg_is_admin() ok"),[{ok:false}]);
  assert.deepEqual(await read(),localCatalog);
  await denied("insert into tg_private.admins(user_id,active) values ('"+visitor+"',true)");
  await denied("insert into tg_categories(id,title) values ('test','test')");
@@ -48,6 +62,7 @@ async function test(){
  assert.equal((await rows("update tg_products set price_mxn=0 returning id")).length,0);
  assert.equal((await rows("delete from tg_business returning id")).length,0);
  await role(admin);
+ assert.deepEqual(await rows("select public.tg_is_admin() ok"),[{ok:true}]);
  await denied("update tg_private.admins set active=false");
  await db.exec(`
    insert into tg_categories(id,title) values ('test','test');
@@ -86,6 +101,7 @@ async function test(){
  }
  await db.exec("reset role; update tg_private.admins set active=false");
  await role(admin);
+ assert.deepEqual(await rows("select public.tg_is_admin() ok"),[{ok:false}]);
  assert.equal((await rows("update tg_products set price_mxn=0 returning id")).length,0);
  console.log("RLS correcta para visitante, usuario, administrador y administrador revocado. Storage simulado.");
 }

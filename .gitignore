@@ -42,3 +42,15 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Empaquetado local, respaldos y evidencias privadas
+.netlify/
+backups/
+respaldos/
+Respaldo-previo-*/
+*.dump
+*.backup
+*.sql.gz
+*.log
+playwright-report/
+test-results/

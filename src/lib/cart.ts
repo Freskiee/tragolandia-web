@@ -16,7 +16,13 @@ export type CartProduct = Pick<
   | "image"
 >;
 
-export type CartItem = { productId: string; variant: string; quantity: number };
+export type CartItem = {
+  productId: string;
+  variant: string;
+  quantity: number;
+  lastPrice?: number;
+  lastName?: string;
+};
 export type CartLine = CartItem & {
   product: CartProduct;
   unitPrice: number;
@@ -26,7 +32,9 @@ export type CartAction =
   | { type: "restore"; items: CartItem[] }
   | { type: "add"; item: CartItem }
   | { type: "decrease" | "remove"; item: CartItem }
-  | { type: "clear" };
+  | { type: "clear" }
+  | { type: "accept"; catalog: Map<string, CartProduct> }
+  | { type: "remember"; catalog: Map<string, CartProduct> };
 
 export const storageKey = "tragolandia.cart.v1";
 const currency = new Intl.NumberFormat("es-MX", {
@@ -72,6 +80,20 @@ export function canAdd(
 export function cartReducer(items: CartItem[] | null, action: CartAction): CartItem[] {
   if (action.type === "restore") return action.items;
   if (!items || action.type === "clear") return [];
+  if (action.type === "accept" || action.type === "remember")
+    return items.map((item) => {
+      const product = action.catalog.get(item.productId);
+      return canAdd(product, item.variant)
+        ? {
+            ...item,
+            lastName: product.name,
+            lastPrice:
+              action.type === "remember" && item.lastPrice !== undefined
+                ? item.lastPrice
+                : unitPrice(product, item.variant),
+          }
+        : item;
+    });
   const key = itemKey(action.item);
   const current = items.find((item) => itemKey(item) === key);
   if (!current) return action.type === "add" ? [...items, action.item] : items;
@@ -81,8 +103,8 @@ export function cartReducer(items: CartItem[] | null, action: CartAction): CartI
   return items.map((item) => (item === current ? { ...item, quantity } : item));
 }
 
-// Solo recuperamos la selección. Precio, disponibilidad y alcohol vienen del catálogo vigente.
-export function restoreCart(raw: string | null, products: Map<string, CartProduct>) {
+// El precio guardado sirve solo para avisar de cambios. Nunca se usa para cobrar.
+export function restoreCart(raw: string | null) {
   const items: CartItem[] = [];
   if (!raw) return items;
   let stored: unknown;
@@ -109,19 +131,23 @@ export function restoreCart(raw: string | null, products: Map<string, CartProduc
       quantity < 1
     )
       continue;
-    const product = products.get(productId);
-    if (
-      !canAdd(product, variant) ||
-      !Number.isSafeInteger(unitPrice(product, variant) * quantity)
-    )
-      continue;
+    if (!/^[a-zA-Z0-9_-]{1,80}$/.test(productId) || variant.length > 200) continue;
     const duplicate = items.find(
       (item) => item.productId === productId && item.variant === variant,
     );
-    if (!duplicate) items.push({ productId, variant, quantity });
-    else if (
-      Number.isSafeInteger((duplicate.quantity + quantity) * unitPrice(product, variant))
-    )
+    if (!duplicate)
+      items.push({
+        productId,
+        variant,
+        quantity,
+        lastPrice:
+          typeof entry.lastPrice === "number" && Number.isFinite(entry.lastPrice)
+            ? entry.lastPrice
+            : undefined,
+        lastName:
+          typeof entry.lastName === "string" ? entry.lastName.slice(0, 150) : undefined,
+      });
+    else if (Number.isSafeInteger(duplicate.quantity + quantity))
       duplicate.quantity += quantity;
   }
   return items;
@@ -129,13 +155,17 @@ export function restoreCart(raw: string | null, products: Map<string, CartProduc
 
 export function summarize(items: CartItem[], products: Map<string, CartProduct>) {
   const lines: CartLine[] = [];
+  const blocked: CartItem[] = [];
   let total = 0,
     count = 0;
   for (const item of items) {
     const product = products.get(item.productId);
-    if (!canAdd(product, item.variant)) continue;
+    if (!canAdd(product, item.variant)) {
+      blocked.push(item);
+      continue;
+    }
     const price = unitPrice(product, item.variant);
-    const subtotal = price * item.quantity;
+    const subtotal = (Math.round(price * 100) * item.quantity) / 100;
     const flavor = product.variantDetails?.[item.variant];
     lines.push({
       ...item,
@@ -148,8 +178,10 @@ export function summarize(items: CartItem[], products: Map<string, CartProduct>)
   }
   return {
     lines,
-    total,
-    count,
+    total: Math.round(total * 100) / 100,
+    count: count + blocked.reduce((n, i) => n + i.quantity, 0),
+    blocked,
+    changes: lines.filter((l) => l.lastPrice !== undefined && l.lastPrice !== l.unitPrice),
     hasAlcohol: lines.some((line) => line.product.containsAlcohol),
   };
 }

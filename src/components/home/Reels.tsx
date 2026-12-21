@@ -12,10 +12,11 @@ export function Mamalona({ drink }: { drink?: Product }) {
         {drink.image && (
           <div className={styles.bottle}>
             <Image
+              unoptimized={drink.image.startsWith("/media/files/")}
               src={drink.image}
               fill
               sizes="(min-width: 820px) 260px, 32vw"
-              alt="La Mamalona preparada con Pacífico"
+              alt={drink.altByPath?.[drink.image] || "La Mamalona preparada con Pacífico"}
             />
           </div>
         )}
@@ -40,14 +41,14 @@ export function Mamalona({ drink }: { drink?: Product }) {
   );
 }
 
-export function Reels({ products }: { products: Product[] }) {
+export function Reels({ products, reels }: { products: Product[]; reels: Reel[] }) {
   const clips: Reel[] = [
     ...products.flatMap((p) =>
-      p.preparationVideo && p.slug !== "la-mamalona" ? [p.preparationVideo] : [],
+      p.preparationVideo && p.id !== "tg-090" ? [p.preparationVideo] : [],
     ),
-    { id: "patitos", title: "La feria de los patos" },
-    { id: "queretaro", title: "Querétaro al anochecer" },
+    ...reels.filter((r) => !products.some((p) => p.preparationVideo?.id === r.id)),
   ];
+  if (!clips.length) return null;
   return (
     <section aria-labelledby="reels-title" className={styles.reels}>
       <div className="shell">

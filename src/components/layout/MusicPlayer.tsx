@@ -1,14 +1,16 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useCart } from "@/hooks/useCart";
 import styles from "./MusicPlayer.module.css";
 
 export function MusicPlayer({ onOpen }: { onOpen?: () => void }) {
+  const { song, music } = useCart();
   const audio = useRef<HTMLAudioElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [volume, setVolume] = useState(0.45);
+  const [volume, setVolume] = useState(music.volume / 100);
   const [error, setError] = useState("");
   const gain = useRef<GainNode | null>(null);
 
@@ -21,16 +23,23 @@ export function MusicPlayer({ onOpen }: { onOpen?: () => void }) {
         if (player !== current && !player.paused) player.pause();
       });
     }
+    // En móvil, cerrar antes del clic desplaza el enlace que se acaba de tocar.
     function outside(event: Event) {
+      if (
+        event.type === "focusin" &&
+        event.target instanceof Element &&
+        !event.target.matches(":focus-visible")
+      )
+        return;
       if (event.target instanceof Node && !container.current?.contains(event.target))
         setOpen(false);
     }
     document.addEventListener("play", coordinate, true);
-    document.addEventListener("pointerdown", outside);
+    document.addEventListener("click", outside, true);
     document.addEventListener("focusin", outside);
     return () => {
       document.removeEventListener("play", coordinate, true);
-      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("click", outside, true);
       document.removeEventListener("focusin", outside);
       if (gain.current) void (gain.current.context as AudioContext).close();
     };
@@ -62,9 +71,10 @@ export function MusicPlayer({ onOpen }: { onOpen?: () => void }) {
       player.pause();
       return;
     }
+    if (!song) return;
     setError("");
     try {
-      if (!player.src || player.error) player.src = "/media/tragolandia.mp3";
+      if (player.getAttribute("src") !== song || player.error) player.src = song;
       adjustVolume(volume);
       if (gain.current) void (gain.current.context as AudioContext).resume();
       await player.play();
@@ -132,7 +142,7 @@ export function MusicPlayer({ onOpen }: { onOpen?: () => void }) {
       </button>
       <div id="song-panel" hidden={!open} className={styles.panel}>
         <div className={styles.heading}>
-          <p>Canción de Tragolandia</p>
+          <p>{music.title}</p>
           <button
             type="button"
             aria-label="Cerrar reproductor"
@@ -144,9 +154,14 @@ export function MusicPlayer({ onOpen }: { onOpen?: () => void }) {
             ×
           </button>
         </div>
-        <button className={styles.play} type="button" onClick={playOrPause}>
+        <button
+          className={styles.play}
+          disabled={!song && !playing}
+          type="button"
+          onClick={playOrPause}
+        >
           <span aria-hidden="true">{playing ? "Ⅱ" : "▶"}</span>{" "}
-          {playing ? "Pausar canción" : "Reproducir canción"}
+          {playing ? "Pausar canción" : song ? "Reproducir canción" : "Música no disponible"}
         </button>
         <label>
           Volumen

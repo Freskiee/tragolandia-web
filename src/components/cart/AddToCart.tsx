@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { unitPrice, pesos, alcoholLabel } from "@/lib/cart";
+import { unitPrice, pesos, alcoholLabel, canAdd } from "@/lib/cart";
 import { useCart } from "@/hooks/useCart";
 import type { CartProduct } from "@/lib/cart";
 import styles from "./Cart.module.css";
@@ -14,9 +14,11 @@ export function AddToCart({
   featured?: boolean;
   fixedVariant?: string;
 }) {
-  const { add, ready } = useCart();
+  const { add, ready, online } = useCart();
   const formats = product.presentations;
-  const [variant, setVariant] = useState(fixedVariant ?? formats[0]?.name ?? "");
+  const [selected, setVariant] = useState("");
+  const variant =
+    fixedVariant ?? (canAdd(product, selected) ? selected : (formats[0]?.name ?? ""));
   const alcohol = alcoholLabel(product);
   const label = product.name + (alcohol ? ", " + alcohol : "");
   const available = product.active && product.availability === "available";
@@ -30,7 +32,7 @@ export function AddToCart({
           aria-label={"Presentación de " + label}
           className={styles.variant}
           value={variant}
-          disabled={!available}
+          disabled={!online || !available}
           onChange={(event) => setVariant(event.target.value)}
         >
           {formats.map((option) => (
@@ -46,7 +48,7 @@ export function AddToCart({
             className={styles.variant}
             aria-label={(product.id === "tg-090" ? "Cerveza de " : "Opción de ") + label}
             value={variant}
-            disabled={!available}
+            disabled={!online || !available}
             onChange={(event) => setVariant(event.target.value)}
           >
             <option value="" disabled>
@@ -60,7 +62,7 @@ export function AddToCart({
       )}
       <button
         type="button"
-        disabled={!ready || !available || (product.variants.length > 0 && !variant)}
+        disabled={!ready || !online || !canAdd(product, variant)}
         aria-label={
           featured
             ? (available ? "Agregar al carrito, " : "No disponible, ") + label
@@ -85,7 +87,13 @@ export function AddToCart({
             <circle cx="18" cy="20" r="1" />
           </svg>
         )}
-        {featured ? (available ? "Agregar al carrito" : "No disponible") : "Agregar"}
+        {!available
+          ? product.availability === "unavailable"
+            ? "Agotado"
+            : "Por confirmar"
+          : featured
+            ? "Agregar al carrito"
+            : "Agregar"}
       </button>
     </>
   );

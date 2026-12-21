@@ -1,0 +1,252 @@
+.screen {
+  min-height: 100svh;
+  background: #fffaf0;
+  color: #0a1741;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.screen :focus-visible {
+  outline: 3px solid #156cb0;
+  outline-offset: 3px;
+}
+.art {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 63%, #25489e, transparent 64%), var(--color-midnight);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 3.25rem 0 2.35rem;
+  gap: 3vh;
+}
+.art::before,
+.art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.art::before {
+  background:
+    url("/images/luces.svg") center top / 100% auto no-repeat,
+    url("/images/destellos.svg") center / 28rem auto;
+}
+.art::after {
+  inset: auto 0 0;
+  height: 16px;
+  background: conic-gradient(
+      var(--color-cream) 25%,
+      var(--color-fair) 0 50%,
+      var(--color-cream) 0 75%,
+      var(--color-fair) 0
+    )
+    0 0/16px 16px;
+}
+.logo {
+  width: min(52%, 13rem);
+  height: auto;
+  z-index: 1;
+}
+.drinks {
+  display: none;
+}
+.side {
+  display: grid;
+  place-items: center;
+  padding: 2.25rem 6vw;
+}
+.box {
+  width: min(100%, 25rem);
+}
+.kicker {
+  font-size: 0.76rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #ae2034;
+  font-weight: 900;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.box h1 {
+  font: 400 clamp(1.8rem, 7.8vw, 2.65rem)/1.15 var(--font-display);
+  letter-spacing: -0.025em;
+}
+.subtitle {
+  margin: 0.8rem 0 1.8rem;
+  color: #505870;
+  font-size: 1.04rem;
+  line-height: 1.5;
+}
+.form {
+  display: grid;
+  gap: 1.3rem;
+}
+.form label,
+.row {
+  font-size: 0.92rem;
+  font-weight: 850;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.row a {
+  color: #a62036;
+  font-size: 0.8625rem;
+}
+.box a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.field {
+  margin-top: 0.45rem;
+  border: 1px solid #c7ccd7;
+  display: flex;
+  align-items: center;
+  background: white;
+  color: #606a81;
+  gap: 0.7rem;
+  border-radius: 12px;
+  padding-left: 1rem;
+}
+.field:focus-within {
+  border-color: #2658ae;
+  box-shadow: 0 0 0 3px #3767ad25;
+}
+.field input {
+  outline: 0;
+  font-size: 1rem;
+  padding: 0.85rem 0;
+  min-width: 0;
+  flex: 1;
+  color: var(--color-midnight);
+}
+.field input::placeholder {
+  color: #72798a;
+}
+.field button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+}
+.submit,
+.back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 850;
+}
+.submit {
+  background: var(--color-sun);
+  min-height: 3.35rem;
+  margin-top: 0.5rem;
+  border-radius: 12px;
+  gap: 1rem;
+  font-size: 1.03rem;
+  box-shadow: 0 3px #db8814;
+}
+.submit:hover {
+  background: #ffdb66;
+}
+.submit:disabled {
+  opacity: 0.8;
+  cursor: progress;
+}
+.back {
+  color: #535d75;
+  gap: 0.5rem;
+  padding: 0.8rem;
+  margin: 1.3rem auto 0;
+  font-size: 0.92rem;
+  width: fit-content;
+}
+.error,
+.success {
+  color: #96182d;
+  background: #ffe7e8;
+  padding: 1rem;
+  border-radius: 10px;
+  margin-bottom: 1rem;
+  font-size: 0.94rem;
+}
+.form .error {
+  margin: 0;
+}
+.success {
+  color: #095e53;
+  background: #d5f6e9;
+}
+@media (min-width: 54rem) {
+  .screen {
+    grid-template-rows: auto;
+    grid-template-columns: 1fr 1fr;
+  }
+  .side {
+    padding: 3rem 4vw;
+  }
+  .art {
+    padding: clamp(4.25rem, 10vh, 8rem) 0 6vh;
+  }
+  .art::after {
+    height: 24px;
+    background-size: 24px 24px;
+  }
+  .logo {
+    width: min(59%, 42vh, 25rem);
+  }
+  .drinks {
+    display: block;
+    width: min(76%, 56vh, 36rem);
+  }
+  .drinks figure {
+    width: 100%;
+  }
+}
+@media (max-height: 670px) and (max-width: 53.99rem) {
+  .art {
+    padding: 1.2rem;
+  }
+  .logo {
+    width: 9rem;
+  }
+  .side {
+    padding-block: 1.25rem;
+  }
+  .subtitle {
+    margin-bottom: 1rem;
+  }
+  .form {
+    gap: 1rem;
+  }
+}
+
+.side,
+.box,
+.form,
+.form > div {
+  min-width: 0;
+}
+.side,
+.form {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 22rem) {
+  .side {
+    padding-inline: 1rem;
+  }
+  .row a {
+    font-size: 0.8rem;
+  }
+  .row label {
+    font-size: 0.85rem;
+  }
+}

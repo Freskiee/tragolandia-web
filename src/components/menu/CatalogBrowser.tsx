@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { business } from "@/data/business";
 import { useSearchParams } from "next/navigation";
 import { allFilters, filterMenu, indexMenu, type MenuFilters } from "@/lib/filter-menu";
-import { alcoholFreeGroups, type Catalog } from "@/types/menu";
+import type { PublicCatalog } from "@/types/menu";
 import { ProductCard } from "./ProductCard";
 import styles from "./Catalog.module.css";
 
@@ -14,8 +15,9 @@ const alcoholOptions = [
 ] as const;
 const pageSize = 12;
 
-export function CatalogBrowser({ catalog }: { catalog: Catalog }) {
+export function CatalogBrowser({ catalog }: { catalog: PublicCatalog }) {
   const params = useSearchParams();
+  const free = catalog.freeCategories ?? ["sin-alcohol"];
   const input = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState("");
   const [limit, setLimit] = useState(pageSize);
@@ -27,17 +29,23 @@ export function CatalogBrowser({ catalog }: { catalog: Catalog }) {
       : (catalog.categories.find((c) => c.id === requested)?.id ?? "");
   const requestedAlcohol =
     alcoholOptions.find((option) => option.value === params.get("alcohol"))?.value ?? "todos";
-  const category = requestedAlcohol === "sin" ? "sin-alcohol" : selected;
-  const alcohol =
-    category === "sin-alcohol"
-      ? "sin"
-      : ["botanas", "helados"].includes(category)
-        ? "todos"
-        : requestedAlcohol;
-  const subcategory =
-    category === "sin-alcohol"
-      ? (Object.keys(alcoholFreeGroups).find((id) => id === params.get("subcategoria")) ?? "")
-      : "";
+  const category =
+    requestedAlcohol === "sin" && !free.includes(selected)
+      ? free.length === 1
+        ? free[0]
+        : ""
+      : selected;
+  const groups =
+    catalog.groupsByCategory?.[category] ??
+    (category === "sin-alcohol" ? (catalog.subcategories ?? {}) : {});
+  const alcohol = free.includes(category)
+    ? "sin"
+    : ["botanas", "helados"].includes(category)
+      ? "todos"
+      : requestedAlcohol;
+  const subcategory = Object.keys(groups).length
+    ? (Object.keys(groups).find((id) => id === params.get("subcategoria")) ?? "")
+    : "";
   const results = filterMenu(index, { search, category, subcategory, alcohol });
   const visible = results.slice(0, limit);
   const sections =
@@ -46,7 +54,7 @@ export function CatalogBrowser({ catalog }: { catalog: Catalog }) {
           { title: "Con alcohol", items: visible.filter((p) => p.containsAlcohol) },
           {
             title: "Sin alcohol",
-            items: visible.filter((p) => p.categoryId === "sin-alcohol"),
+            items: visible.filter((p) => free.includes(p.categoryId)),
           },
           {
             title: "Botanas y helados",
@@ -67,19 +75,19 @@ export function CatalogBrowser({ catalog }: { catalog: Catalog }) {
       return;
     const url = new URL(window.location.href);
     let group = next.category ?? category;
-    if (next.alcohol === "sin") group = "sin-alcohol";
+    if (next.alcohol === "sin") group = free.length === 1 ? free[0] : "";
     else if (
       next.alcohol &&
-      (group === "sin-alcohol" ||
+      (free.includes(group) ||
         (next.alcohol === "con" && ["botanas", "helados"].includes(group)))
     )
       group = "";
     const kind = next.alcohol ?? (next.category !== undefined ? "todos" : alcohol);
-    const sub = group === "sin-alcohol" ? (next.subcategory ?? subcategory) : "";
+    const sub = group === category ? (next.subcategory ?? subcategory) : "";
     for (const [key, value] of Object.entries({
       categoria: group,
       subcategoria: sub,
-      alcohol: kind === "con" ? "con" : "",
+      alcohol: kind === "con" ? "con" : kind === "sin" && !group ? "sin" : "",
     })) {
       if (value) url.searchParams.set(key, value);
       else url.searchParams.delete(key);
@@ -163,16 +171,16 @@ export function CatalogBrowser({ catalog }: { catalog: Catalog }) {
             </button>
           ))}
         </div>
-        {category === "sin-alcohol" && (
+        {Object.keys(groups).length > 0 && (
           <label className={styles.subgroup}>
-            <span>Sin alcohol</span>
+            <span>{catalog.categories.find((c) => c.id === category)?.title}</span>
             <select
-              aria-label="Subcategoría sin alcohol"
+              aria-label="Subcategoría"
               value={subcategory}
               onChange={(e) => changeFilters({ subcategory: e.target.value })}
             >
-              <option value="">Todas las bebidas sin alcohol</option>
-              {Object.entries(alcoholFreeGroups).map(([id, title]) => (
+              <option value="">Todas las subcategorías</option>
+              {Object.entries(groups).map(([id, title]) => (
                 <option key={id} value={id}>
                   {title}
                 </option>
@@ -207,7 +215,14 @@ export function CatalogBrowser({ catalog }: { catalog: Catalog }) {
           Bebidas <span>de temporada</span>
         </h2>
       )}
-      {results.length === 0 ? (
+      {!catalog.products.length ? (
+        <div className={styles.empty}>
+          <h2>Por ahora no hay productos publicados</h2>
+          <a href={catalog.site?.negocio.whatsapp ?? business.whatsapp} className="fair-link">
+            Consultar por WhatsApp
+          </a>
+        </div>
+      ) : results.length === 0 ? (
         <div className={styles.empty}>
           <h2>Sin coincidencias</h2>
           <p>Prueba con otro sabor o cambia los filtros.</p>

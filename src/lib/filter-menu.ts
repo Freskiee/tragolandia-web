@@ -34,36 +34,39 @@ function menuItems(product: Product): MenuItem[] {
   return product.variants.map((variant) => ({
     ...product,
     ...details[variant],
+    image: details[variant].image ?? product.image,
     fixedVariant: variant,
     variants: [variant],
     description: "",
   }));
 }
-export function indexMenu({ products, categories }: Catalog) {
+export function indexMenu({
+  products,
+  categories,
+  groupsByCategory,
+  subcategories = alcoholFreeGroups,
+}: Catalog) {
   const titles = new Map(categories.map((c) => [c.id, c.title]));
-  const priority = (product: Product) =>
-    Number(product.featured) * 2 + Number(Boolean(product.image));
-  return products
-    .flatMap(menuItems)
-    .sort((a, b) => priority(b) - priority(a))
-    .map((product) => ({
-      product,
-      text: normalize(
-        [
-          product.name,
-          product.group,
-          product.subcategory && alcoholFreeGroups[product.subcategory],
-          titles.get(product.categoryId),
-          product.description,
-          product.ingredients,
-          ...product.presentations.map((option) => option.name),
-          ...product.relatedCategories.map((id) => titles.get(id)),
-          product.presentation,
-          product.season ? "temporada" : "",
-          ...product.variants,
-        ].join(" "),
-      ),
-    }));
+  // El orden de Supabase respeta position e id.
+  return products.flatMap(menuItems).map((product) => ({
+    product,
+    text: normalize(
+      [
+        product.name,
+        product.group,
+        product.subcategory &&
+          (groupsByCategory?.[product.categoryId] ?? subcategories)[product.subcategory],
+        titles.get(product.categoryId),
+        product.description,
+        product.ingredients,
+        ...product.presentations.map((option) => option.name),
+        ...product.relatedCategories.map((id) => titles.get(id)),
+        product.presentation,
+        product.season ? "temporada" : "",
+        ...product.variants,
+      ].join(" "),
+    ),
+  }));
 }
 
 export function filterMenu(

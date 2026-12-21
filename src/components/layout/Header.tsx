@@ -1,13 +1,16 @@
+"use client";
+import { useCart } from "@/hooks/useCart";
 import { HomeLink } from "./HomeLink";
 import Image from "next/image";
 import { Navigation } from "./Navigation";
 import styles from "./Header.module.css";
 
 export function Brand() {
+  const { logo } = useCart();
   return (
     <HomeLink label="Tragolandia, inicio" className={styles.brand}>
       <Image
-        src="/images/tragolandia.png"
+        src={logo}
         alt="Tragolandia"
         width={1536}
         height={1024}

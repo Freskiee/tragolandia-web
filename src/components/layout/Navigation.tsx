@@ -6,11 +6,11 @@ import { usePathname } from "next/navigation";
 
 import { useRef, useState } from "react";
 import { useCart } from "@/hooks/useCart";
-import { navigation } from "@/data/navigation";
+import { visibleLinks } from "@/data/navigation";
 import styles from "./Header.module.css";
 
 export function Navigation() {
-  const { openCart, count } = useCart();
+  const { openCart, count, sections, music, song } = useCart();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -59,7 +59,7 @@ export function Navigation() {
         <HomeLink current onClick={() => setOpen(false)}>
           Inicio
         </HomeLink>
-        {navigation.map((section) => (
+        {visibleLinks(sections).map((section) => (
           <Link
             key={section.href}
             aria-current={pathname === section.href ? "page" : undefined}
@@ -70,7 +70,9 @@ export function Navigation() {
           </Link>
         ))}
       </div>
-      <MusicPlayer onOpen={() => setOpen(false)} />
+      {music.enabled && (
+        <MusicPlayer key={song + ":" + music.volume} onOpen={() => setOpen(false)} />
+      )}
       <button
         type="button"
         className={styles.cart}

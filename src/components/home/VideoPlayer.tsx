@@ -13,7 +13,7 @@ export function VideoPlayer({ clip }: { clip: Reel }) {
     const video = player.current;
     if (!video) return;
     setFailed(false);
-    video.src = path + ".mp4";
+    video.src = clip.path ?? path + ".mp4";
     setStarted(true);
     try {
       await video.play();
@@ -40,7 +40,16 @@ export function VideoPlayer({ clip }: { clip: Reel }) {
       />
       {!started && (
         <button type="button" onClick={play} aria-label={"Reproducir video: " + clip.title}>
-          <Image src={path + ".webp"} fill alt="" sizes="(min-width: 800px) 340px, 76vw" />
+          {!clip.path || clip.poster ? (
+            <Image
+              src={clip.poster ?? path + ".webp"}
+              fill
+              alt=""
+              sizes="(min-width: 800px) 340px, 76vw"
+            />
+          ) : (
+            <video muted playsInline preload="none" src={clip.path} />
+          )}
           <span className={styles.play} aria-hidden="true">
             <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor">
               <path d="M7 3 22 12 7 21Z" />

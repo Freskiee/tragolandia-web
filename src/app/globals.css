@@ -41,12 +41,26 @@ body {
   margin-inline: auto;
 }
 
-/* Mantiene el carrito a mano al recorrer el menú sin tapar las anclas. */
+/* Conserva el acceso al carrito y al reproductor, incluso al pausar con el panel abierto. */
 @media (min-height: 32rem) {
-  html:has(header :is([data-has-items="true"], [data-playing="true"])) {
+  html:has(
+    header
+      :is(
+        [data-has-items="true"],
+        [data-playing="true"],
+        [aria-controls="song-panel"][aria-expanded="true"]
+      )
+  ) {
     scroll-padding-top: 6.75rem;
   }
-  body > header:has(:is([data-has-items="true"], [data-playing="true"])) {
+  body
+    > header:has(
+      :is(
+        [data-has-items="true"],
+        [data-playing="true"],
+        [aria-controls="song-panel"][aria-expanded="true"]
+      )
+    ) {
     position: sticky;
     top: 0;
   }

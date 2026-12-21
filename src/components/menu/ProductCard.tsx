@@ -19,7 +19,13 @@ export function ProductCard({ product }: { product: MenuItem }) {
     >
       {image && (
         <div className={styles.photo}>
-          <Image src={image} alt={name} fill sizes="(max-width: 599px) 32vw, 210px" />
+          <Image
+            unoptimized={image.startsWith("/media/files/")}
+            src={image}
+            alt={product.altByPath?.[image] || name}
+            fill
+            sizes="(max-width: 599px) 32vw, 210px"
+          />
         </div>
       )}
       <div className={styles.info}>
@@ -63,7 +69,7 @@ export function ProductCard({ product }: { product: MenuItem }) {
         {!image && <p className={styles.pending}>Foto pendiente</p>}
         {availability !== "available" && (
           <strong className={styles.stock}>
-            {unavailable ? "No disponible" : "Disponibilidad por confirmar"}
+            {unavailable ? "Agotado" : "Disponibilidad por confirmar"}
           </strong>
         )}
       </div>

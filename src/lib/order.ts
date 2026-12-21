@@ -6,9 +6,17 @@ export type OrderDetails = {
   comments: string;
 } & ({ delivery: false } | { delivery: true; address: string; references: string });
 
-export function whatsappOrder(cart: CartSummary, details: OrderDetails) {
+export function whatsappOrder(
+  cart: CartSummary,
+  details: OrderDetails,
+  config?: {
+    shop: { name: string; whatsapp: string };
+    cost: number | null;
+    deal: { title: string; saving: number };
+  },
+) {
   const message = [
-    "¡Hola, Tragolandia! Quiero hacer este pedido.",
+    "¡Hola, " + (config?.shop.name ?? "Tragolandia") + "! Quiero hacer este pedido.",
     "Nombre: " + details.name,
     "",
     "*Productos*",
@@ -18,6 +26,7 @@ export function whatsappOrder(cart: CartSummary, details: OrderDetails) {
         .join(" · ");
       return quantity + " × " + title + " (" + pesos(unitPrice) + " c/u) = " + pesos(subtotal);
     }),
+    ...(config?.deal.saving ? [config.deal.title + " −" + pesos(config.deal.saving)] : []),
     "*Total de productos (" + cart.count + "): " + pesos(cart.total) + " MXN*",
     "",
     details.delivery ? "Modalidad: servicio a domicilio" : "Modalidad: recoger en sucursal",
@@ -25,7 +34,13 @@ export function whatsappOrder(cart: CartSummary, details: OrderDetails) {
       ? [
           "Dirección: " + details.address,
           ...(details.references ? ["Referencias: " + details.references] : []),
-          "Envío pendiente de cotización. No incluido en el total de productos.",
+          config?.cost != null
+            ? "Envío " +
+              pesos(config.cost) +
+              " · Total " +
+              pesos(cart.total + config.cost) +
+              " MXN"
+            : "Envío pendiente de cotización. No incluido en el total de productos.",
         ]
       : []),
     ...(details.comments ? ["Comentarios: " + details.comments] : []),
@@ -33,5 +48,5 @@ export function whatsappOrder(cart: CartSummary, details: OrderDetails) {
     "",
     "Quedo pendiente de la confirmación de mi pedido. ¡Gracias!",
   ].join("\n");
-  return business.whatsapp + "?text=" + encodeURIComponent(message);
+  return (config?.shop.whatsapp ?? business.whatsapp) + "?text=" + encodeURIComponent(message);
 }

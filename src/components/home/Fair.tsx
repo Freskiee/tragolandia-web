@@ -1,35 +1,71 @@
+import type { Promotion } from "@/types/menu";
 import Image from "next/image";
-import { business, eventUrl, mapUrl } from "@/data/business";
+import type { Business } from "@/lib/site/model";
 import styles from "./Fair.module.css";
 
-export function Prize() {
+export function Prize({
+  promotions,
+  business,
+}: {
+  business: Business;
+  promotions: Promotion[];
+}) {
+  if (!promotions.length)
+    return (
+      <section id="promociones" className="shell py-10 text-center">
+        <h2 className="fair-title">Promociones</h2>
+        <a className="fair-link" href={business.whatsapp}>
+          Consultar promociones por WhatsApp
+        </a>
+      </section>
+    );
   return (
-    <section id="promociones" className={styles.prize} aria-labelledby="prize-title">
-      <div className={`shell ${styles.ticket}`}>
-        <div className={styles.stamp}>
-          <Image
-            src="/images/inicio/patito-premiado.webp"
-            width={800}
-            height={800}
-            sizes="(min-width: 768px) 330px, 48vw"
-            alt="Patito con lentes y un boleto de estrella"
-          />
-        </div>
-        <div className={styles.ticketText}>
-          <p className={styles.kicker}>Patitos coleccionables</p>
-          <h2 id="prize-title" className="fair-title">
-            Patito <span className="text-cherry">premiado</span>
-          </h2>
-          <p>
-            Cada bebida es un boleto. Elige un patito para adoptar y busca la marca del premio.
-          </p>
-          <strong>¡Si te toca el marcado, tu bebida sale gratis!</strong>
-        </div>
-      </div>
-    </section>
+    <div id="promociones">
+      {promotions.map((p) => {
+        const split = p.title.lastIndexOf(" ");
+        return (
+          <section className={styles.prize} key={p.id} aria-labelledby={"promo-" + p.id}>
+            <div className={styles.ticket}>
+              {p.tg_media && (
+                <div className={styles.stamp}>
+                  <Image
+                    unoptimized={p.tg_media.path.startsWith("/media/files/")}
+                    src={p.tg_media.path}
+                    width={800}
+                    height={800}
+                    alt={p.alt || p.title}
+                    sizes="(min-width: 768px) 330px, 48vw"
+                  />
+                </div>
+              )}
+              <div className={styles.ticketText}>
+                {p.id === "patito-premiado" && (
+                  <p className={styles.kicker}>Patitos coleccionables</p>
+                )}
+                <h2 id={"promo-" + p.id} className="fair-title">
+                  {p.title.slice(0, split + 1)}
+                  <span className="text-cherry">{p.title.slice(split + 1)}</span>
+                </h2>
+                <p>{p.description}</p>
+                {p.video && (
+                  <video
+                    className="mt-3 w-full max-h-80"
+                    controls
+                    preload="none"
+                    playsInline
+                    src={p.video}
+                    aria-label={p.title}
+                  />
+                )}
+                {p.terms && <strong>{p.terms}</strong>}
+              </div>
+            </div>
+          </section>
+        );
+      })}
+    </div>
   );
 }
-
 const steps = [
   {
     text: "Explora el menú",
@@ -98,12 +134,19 @@ export function OrderSteps() {
   );
 }
 
-export function Events() {
+export function Events({
+  photos,
+  business,
+}: {
+  business: Business;
+  photos: Record<string, string>;
+}) {
   return (
     <section id="eventos" className={styles.events} aria-labelledby="events-title">
       <div className={styles.eventPhoto}>
         <Image
-          src="/images/inicio/para-llevar.webp"
+          unoptimized={photos["home-7"]?.startsWith("/media/files/")}
+          src={photos["home-7"] ?? "/images/inicio/para-llevar.webp"}
           fill
           alt="Dos bebidas con gomitas y escarchado en un portavasos de Tragolandia"
           sizes="(min-width: 768px) 50vw, 100vw"
@@ -118,7 +161,16 @@ export function Events() {
           Lleva las bebidas de Tragolandia a tu fiesta o reunión. Cuéntanos la fecha, el lugar
           y cuántas personas esperas.
         </p>
-        <a className="fair-link" href={eventUrl}>
+        <a
+          className="fair-link"
+          href={
+            business.whatsapp +
+            "?text=" +
+            encodeURIComponent(
+              "¡Hola, " + business.name + "! Me gustaría cotizar un evento privado.",
+            )
+          }
+        >
           Cotizar por WhatsApp <span aria-hidden="true">↗</span>
         </a>
       </div>
@@ -126,7 +178,13 @@ export function Events() {
   );
 }
 
-export function Venue() {
+export function Venue({
+  photos,
+  business,
+}: {
+  business: Business;
+  photos: Record<string, string>;
+}) {
   return (
     <section className={`shell ${styles.venue}`} id="ubicacion" aria-labelledby="venue-title">
       <h2 id="venue-title" className="fair-title">
@@ -138,21 +196,24 @@ export function Venue() {
       </p>
       <div className={styles.gallery}>
         <Image
-          src="/images/inicio/fachada.webp"
+          unoptimized={photos["home-4"]?.startsWith("/media/files/")}
+          src={photos["home-4"] ?? "/images/inicio/fachada.webp"}
           alt="Marquesina iluminada de Tragolandia sobre la entrada"
           width={800}
           height={1067}
           sizes="(min-width: 768px) 31vw, 90vw"
         />
         <Image
-          src="/images/inicio/feria.webp"
+          unoptimized={photos["home-5"]?.startsWith("/media/files/")}
+          src={photos["home-5"] ?? "/images/inicio/feria.webp"}
           alt="Interior del local con murales de feria y luces de colores"
           width={1280}
           height={960}
           sizes="(min-width: 768px) 40vw, 46vw"
         />
         <Image
-          src="/images/inicio/patitos.webp"
+          unoptimized={photos["home-6"]?.startsWith("/media/files/")}
+          src={photos["home-6"] ?? "/images/inicio/patitos.webp"}
           alt="Colección de patitos de colores en la vitrina"
           width={800}
           height={1067}
@@ -160,7 +221,7 @@ export function Venue() {
         />
       </div>
       <address className="mx-auto max-w-md text-lg not-italic">{business.address}</address>
-      <a className="fair-link" href={mapUrl}>
+      <a className="fair-link" href={business.map_url}>
         Cómo llegar <span aria-hidden="true">↗</span>
       </a>
     </section>

@@ -6,9 +6,26 @@ import { alcoholLabel, itemKey, pesos } from "@/lib/cart";
 import styles from "./Cart.module.css";
 
 export function CartList({ editable = false }: { editable?: boolean }) {
-  const { lines, add, decrease, remove } = useCart();
+  const { lines, blocked, add, decrease, remove, online } = useCart();
   return (
     <ul aria-label="Productos del pedido" className={styles.list}>
+      {blocked.map((item) => (
+        <li key={itemKey(item)} className="py-3">
+          <strong>
+            {item.quantity} × {item.lastName ?? item.productId} {item.variant}
+          </strong>
+          <p className="text-sun">
+            {online
+              ? "Producto u opción no disponible. Se excluyó del total."
+              : "No se pudo comprobar esta opción."}
+          </p>
+          {editable && (
+            <button type="button" className="min-h-11 underline" onClick={() => remove(item)}>
+              Quitar del carrito
+            </button>
+          )}
+        </li>
+      ))}
       {lines.map((line) => {
         const { product, quantity, variant, subtotal } = line;
         const alcohol = alcoholLabel(product);
@@ -17,7 +34,13 @@ export function CartList({ editable = false }: { editable?: boolean }) {
           <li key={itemKey(line)} className={styles.line}>
             <div className={styles.image}>
               {product.image ? (
-                <Image src={product.image} alt="" fill sizes="72px" />
+                <Image
+                  unoptimized={product.image.startsWith("/media/files/")}
+                  src={product.image}
+                  alt=""
+                  fill
+                  sizes="72px"
+                />
               ) : (
                 <span>Foto pendiente</span>
               )}
@@ -50,6 +73,7 @@ export function CartList({ editable = false }: { editable?: boolean }) {
                     <span>{quantity}</span>
                     <button
                       type="button"
+                      disabled={!online || !Number.isSafeInteger(quantity + 1)}
                       onClick={() => add(product.id, variant)}
                       aria-label={"Aumentar cantidad de " + label}
                     >
@@ -86,14 +110,24 @@ export function CartList({ editable = false }: { editable?: boolean }) {
 }
 
 export function CartTotal() {
-  const { count, total } = useCart();
+  const { count, total, blocked, online, deal } = useCart();
   return (
-    <div role="status" className={styles.total}>
-      <span>Total de productos ({count})</span>
-      <strong>
-        {pesos(total)} <small>MXN</small>
-      </strong>
-    </div>
+    <>
+      {deal.saving > 0 && (
+        <p className="text-sun">
+          {deal.title} · −{pesos(deal.saving)}
+        </p>
+      )}
+      <div role="status" className={styles.total}>
+        <span>
+          {online ? "Total de productos" : "Total orientativo"} (
+          {count - blocked.reduce((a, i) => a + i.quantity, 0)})
+        </span>
+        <strong>
+          {pesos(total)} <small>MXN</small>
+        </strong>
+      </div>
+    </>
   );
 }
 

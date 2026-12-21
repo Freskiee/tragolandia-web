@@ -7,7 +7,7 @@ import { CartList, CartTotal, EmptyCart } from "./CartList";
 import styles from "./Cart.module.css";
 
 export function CartDrawer({ dialog }: { dialog: RefObject<HTMLDialogElement | null> }) {
-  const { count, clear } = useCart();
+  const { count, clear, online, blocked } = useCart();
   const checkout = usePathname() === "/checkout";
   const [confirm, setConfirm] = useState(false);
   function close() {
@@ -64,10 +64,21 @@ export function CartDrawer({ dialog }: { dialog: RefObject<HTMLDialogElement | n
           </div>
           <div className={styles.bottom}>
             <CartTotal />
+            {!online && (
+              <p role="status" className="text-sun">
+                Precios sin confirmar. Vuelve a consultar el menú antes de pedir.
+              </p>
+            )}
             {checkout ? (
               <button className="fair-link" type="button" onClick={close}>
                 Volver al resumen
               </button>
+            ) : !online || blocked.length ? (
+              <p className="text-sun">
+                {online
+                  ? "Quita las opciones no disponibles para continuar."
+                  : "Los pedidos están en pausa."}
+              </p>
             ) : (
               <Link className="fair-link" href="/checkout" onClick={close}>
                 Continuar con el pedido <span aria-hidden="true">→</span>

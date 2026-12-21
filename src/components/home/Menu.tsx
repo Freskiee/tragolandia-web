@@ -25,6 +25,7 @@ export function Menu({ categories }: { categories: Category[] }) {
               <span className={styles.portrait}>
                 {category.image ? (
                   <Image
+                    unoptimized={category.image.startsWith("/media/files/")}
                     src={category.image}
                     alt=""
                     fill
@@ -64,8 +65,9 @@ function FeaturedProduct({ drink }: { drink: Product }) {
       <div className={styles.productPhoto}>
         {drink.image ? (
           <Image
+            unoptimized={drink.image.startsWith("/media/files/")}
             src={drink.image}
-            alt={drink.name}
+            alt={drink.altByPath?.[drink.image] || drink.name}
             fill
             sizes="(min-width: 768px) 260px, 44vw"
           />
@@ -90,6 +92,7 @@ function FeaturedProduct({ drink }: { drink: Product }) {
 }
 
 export function Featured({ products }: { products: Product[] }) {
+  if (!products.some((p) => p.featured)) return null;
   return (
     <section aria-labelledby="featured-title" className={styles.featured}>
       <div className="shell">
