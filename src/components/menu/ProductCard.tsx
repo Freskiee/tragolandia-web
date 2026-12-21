@@ -1,11 +1,12 @@
 import { alcoholLabel } from "@/lib/cart";
+import { MobileCard } from "./MobileMenu";
 import { AddToCart } from "@/components/cart/AddToCart";
 import Image from "next/image";
 import Link from "next/link";
 import type { MenuItem } from "@/lib/filter-menu";
 import styles from "./Catalog.module.css";
 
-export function ProductCard({ product }: { product: MenuItem }) {
+export function ProductCard({ product, open }: { product: MenuItem; open: () => void }) {
   const { name, image, description, ingredients, availability, presentation } = product;
   const alcohol = alcoholLabel(product);
   const unavailable = availability === "unavailable";
@@ -17,6 +18,7 @@ export function ProductCard({ product }: { product: MenuItem }) {
       data-category={product.categoryId}
       data-available={availability === "available"}
     >
+      <MobileCard product={product} open={open} />
       {image && (
         <div className={styles.photo}>
           <Image

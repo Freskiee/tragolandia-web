@@ -208,3 +208,7 @@
     padding-inline: 0.66rem;
   }
 }
+
+@media (width < 48rem) {
+  .toggle { min-height: 44px; padding-block: .54rem; }
+}

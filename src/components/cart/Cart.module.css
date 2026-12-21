@@ -271,3 +271,7 @@
     }
   }
 }
+
+@media (width < 48rem) {
+  body:has([data-menu-cart]) .toast { bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+}

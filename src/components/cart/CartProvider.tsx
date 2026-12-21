@@ -84,7 +84,8 @@ export function CartProvider({
     return () => clearTimeout(timer);
   }, [notice]);
 
-  function add(productId: string, variant: string) {
+  function add(productId: string, variant: string, quantity = 1) {
+    if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99999) return;
     const product = catalog.get(productId);
     if (!items || !source?.online || !canAdd(product, variant)) return;
     dispatch({
@@ -92,7 +93,7 @@ export function CartProvider({
       item: {
         productId,
         variant,
-        quantity: 1,
+        quantity,
         lastPrice: unitPrice(product, variant),
         lastName: product.name,
       },

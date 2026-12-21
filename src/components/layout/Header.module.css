@@ -184,3 +184,9 @@
     padding-bottom: 10.25rem;
   }
 }
+
+@media (width < 48rem) {
+  header:has(.navigation) > div { padding-block: .375rem; }
+  header .brand { max-width: 7rem; }
+  .cart { min-height: 44px; padding-block: .45rem; }
+}

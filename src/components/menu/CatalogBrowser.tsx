@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { FilterButton, MobileCart, ProductSheet, type Choices } from "./MobileMenu";
+import type { MenuItem } from "@/lib/filter-menu";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { business } from "@/data/business";
 import { useSearchParams } from "next/navigation";
 import { allFilters, filterMenu, indexMenu, type MenuFilters } from "@/lib/filter-menu";
@@ -22,6 +24,18 @@ export function CatalogBrowser({ catalog }: { catalog: PublicCatalog }) {
   const [search, setSearch] = useState("");
   const [limit, setLimit] = useState(pageSize);
   const index = useMemo(() => indexMenu(catalog), [catalog]);
+  useEffect(() => {
+    const narrow = matchMedia("(width < 48rem)");
+    const update = () => {
+      if (input.current)
+        input.current.placeholder = narrow.matches
+          ? "Buscar en el menú"
+          : "Busca por nombre o ingrediente";
+    };
+    update();
+    narrow.addEventListener("change", update);
+    return () => narrow.removeEventListener("change", update);
+  }, []);
   const requested = params.get("categoria");
   const selected =
     requested === "navidad"
@@ -46,7 +60,33 @@ export function CatalogBrowser({ catalog }: { catalog: PublicCatalog }) {
   const subcategory = Object.keys(groups).length
     ? (Object.keys(groups).find((id) => id === params.get("subcategoria")) ?? "")
     : "";
-  const results = filterMenu(index, { search, category, subcategory, alcohol });
+  const [selectedItem, inspect] = useState<MenuItem | null>(null);
+  const [extra, setExtra] = useState({ season: "", stock: "" });
+  const strip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = strip.current;
+    const reveal = () => {
+      const chosen = el?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+      if (el && chosen && el.scrollWidth > el.clientWidth) {
+        const bounds = chosen.getBoundingClientRect();
+        el.scrollLeft +=
+          bounds.left - el.getBoundingClientRect().left + (bounds.width - el.clientWidth) / 2;
+      }
+    };
+    reveal();
+
+    const resize = () => {
+      reveal();
+      if (matchMedia("(min-width:48rem)").matches) setExtra({ season: "", stock: "" });
+    };
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, [category]);
+  const results = filterMenu(index, { search, category, subcategory, alcohol }).filter(
+    (p) =>
+      (!extra.stock || p.availability === extra.stock) &&
+      (!extra.season || p.season === extra.season),
+  );
   const visible = results.slice(0, limit);
   const sections =
     !category && alcohol === "todos"
@@ -62,7 +102,9 @@ export function CatalogBrowser({ catalog }: { catalog: PublicCatalog }) {
           },
         ]
       : [{ title: "", items: visible }];
-  const hasFilters = Boolean(category || search || alcohol !== "todos");
+  const hasFilters = Boolean(
+    category || search || extra.stock || extra.season || alcohol !== "todos",
+  );
 
   function changeFilters(next: Partial<MenuFilters>) {
     setLimit(pageSize);
@@ -75,15 +117,17 @@ export function CatalogBrowser({ catalog }: { catalog: PublicCatalog }) {
       return;
     const url = new URL(window.location.href);
     let group = next.category ?? category;
-    if (next.alcohol === "sin") group = free.length === 1 ? free[0] : "";
-    else if (
+    if (next.alcohol === "sin") {
+      if (!free.includes(group)) group = free.length === 1 ? free[0] : "";
+    } else if (
       next.alcohol &&
+      next.category === undefined &&
       (free.includes(group) ||
         (next.alcohol === "con" && ["botanas", "helados"].includes(group)))
     )
       group = "";
     const kind = next.alcohol ?? (next.category !== undefined ? "todos" : alcohol);
-    const sub = group === category ? (next.subcategory ?? subcategory) : "";
+    const sub = next.subcategory ?? (group === category ? subcategory : "");
     for (const [key, value] of Object.entries({
       categoria: group,
       subcategoria: sub,
@@ -95,7 +139,13 @@ export function CatalogBrowser({ catalog }: { catalog: PublicCatalog }) {
     window.history.replaceState(null, "", url);
   }
 
+  function apply({ season, stock, ...filters }: Choices) {
+    setExtra({ season, stock });
+    changeFilters(filters);
+  }
+
   function reset() {
+    setExtra({ season: "", stock: "" });
     changeFilters(allFilters);
     input.current?.focus();
   }
@@ -143,6 +193,11 @@ export function CatalogBrowser({ catalog }: { catalog: PublicCatalog }) {
               </button>
             )}
           </div>
+          <FilterButton
+            catalog={catalog}
+            value={{ category, subcategory, alcohol, ...extra }}
+            apply={apply}
+          />
           <div className={styles.alcohol} role="group" aria-label="Contenido de alcohol">
             {alcoholOptions.map(({ value, label }) => (
               <button
@@ -156,7 +211,7 @@ export function CatalogBrowser({ catalog }: { catalog: PublicCatalog }) {
             ))}
           </div>
         </div>
-        <div className={styles.categories} role="group" aria-label="Categorías">
+        <div ref={strip} className={styles.categories} role="group" aria-label="Categorías">
           {[{ id: "", title: "Todas" }, ...catalog.categories].map(({ id, title }) => (
             <button
               type="button"
@@ -247,7 +302,7 @@ export function CatalogBrowser({ catalog }: { catalog: PublicCatalog }) {
                   <ul className={styles.grid} aria-label={title || "Productos"}>
                     {items.map((product) => (
                       <li key={product.slug}>
-                        <ProductCard product={product} />
+                        <ProductCard product={product} open={() => inspect(product)} />
                       </li>
                     ))}
                   </ul>
@@ -271,6 +326,14 @@ export function CatalogBrowser({ catalog }: { catalog: PublicCatalog }) {
           </div>
         </>
       )}
+      {selectedItem && (
+        <ProductSheet
+          item={selectedItem}
+          base={catalog.products.find((p) => p.id === selectedItem.id)!}
+          close={() => inspect(null)}
+        />
+      )}
+      <MobileCart />
     </div>
   );
 }
