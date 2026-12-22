@@ -1,3 +1,4 @@
+import { business as contact } from "@/data/business";
 import type { Promotion } from "@/types/menu";
 import Image from "next/image";
 import type { Business } from "@/lib/site/model";
@@ -172,6 +173,12 @@ export function Events({
           }
         >
           Cotizar por WhatsApp <span aria-hidden="true">↗</span>
+        </a>
+        <a
+          className="mt-2 flex min-h-11 w-fit items-center text-base underline underline-offset-4 [overflow-wrap:anywhere]"
+          href={`mailto:${contact.email}`}
+        >
+          {contact.email}
         </a>
       </div>
     </section>

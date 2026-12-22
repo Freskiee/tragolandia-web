@@ -1,5 +1,6 @@
-// Datos publicados en el volante de Tragolandia.
+// Contacto oficial de Tragolandia.
 export const business = {
+  email: "hola.tragolandia@gmail.com",
   phone: "55 1299 9642",
   whatsapp: "https://wa.me/525512999642",
   instagram: "tragolandia.mx",

@@ -14,7 +14,26 @@ export function MusicPlayer({ onOpen }: { onOpen?: () => void }) {
   const [error, setError] = useState("");
   const gain = useRef<GainNode | null>(null);
 
+  const needsGesture = useRef(false);
+
   useEffect(() => {
+    const player = audio.current;
+    // Al volver, incluso desde la caché de navegación, solo el botón puede reanudar.
+    function suspend() {
+      needsGesture.current = true;
+      player?.pause();
+    }
+    function visibility() {
+      if (document.hidden) suspend();
+    }
+    function guardPlayback() {
+      if (needsGesture.current || document.hidden) suspend();
+    }
+    document.addEventListener("visibilitychange", visibility);
+    document.addEventListener("freeze", suspend);
+    window.addEventListener("pagehide", suspend);
+    player?.addEventListener("play", guardPlayback);
+
     // El evento play no burbujea. Con captura también llega el de los controles nativos.
     function coordinate(event: Event) {
       const current = event.target;
@@ -38,6 +57,11 @@ export function MusicPlayer({ onOpen }: { onOpen?: () => void }) {
     document.addEventListener("click", outside, true);
     document.addEventListener("focusin", outside);
     return () => {
+      document.removeEventListener("visibilitychange", visibility);
+      document.removeEventListener("freeze", suspend);
+      window.removeEventListener("pagehide", suspend);
+      player?.removeEventListener("play", guardPlayback);
+      player?.pause();
       document.removeEventListener("play", coordinate, true);
       document.removeEventListener("click", outside, true);
       document.removeEventListener("focusin", outside);
@@ -71,7 +95,8 @@ export function MusicPlayer({ onOpen }: { onOpen?: () => void }) {
       player.pause();
       return;
     }
-    if (!song) return;
+    if (!song || document.hidden) return;
+    needsGesture.current = false;
     setError("");
     try {
       if (player.getAttribute("src") !== song || player.error) player.src = song;
@@ -100,7 +125,7 @@ export function MusicPlayer({ onOpen }: { onOpen?: () => void }) {
       <audio
         ref={audio}
         preload="none"
-        onPlaying={() => setPlaying(true)}
+        onPlaying={(event) => setPlaying(!event.currentTarget.paused)}
         onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)}
       />
@@ -108,11 +133,17 @@ export function MusicPlayer({ onOpen }: { onOpen?: () => void }) {
         ref={toggle}
         className={styles.toggle}
         type="button"
-        aria-label={playing ? "Sintoniza la feria, canción sonando" : "Sintoniza la feria"}
+        aria-label={
+          playing ? "Sintoniza la feria, reproduciendo" : "Sintoniza la feria, en pausa"
+        }
+        title="Sintoniza la feria"
         aria-controls="song-panel"
         aria-expanded={open}
         onClick={() => {
-          if (!open) onOpen?.();
+          if (!open) {
+            onOpen?.();
+            toggle.current?.focus({ preventScroll: true });
+          }
           setOpen(!open);
         }}
       >
