@@ -1,54 +1,13 @@
-/* Recorte visual del fondo cuadriculado del PNG. Se conserva el archivo original. */
 .brand {
-  position: relative;
   display: block;
   width: var(--brand-width);
-  aspect-ratio: 2.55;
+  aspect-ratio: 1600 / 714;
   flex: none;
 }
-
 .brand img {
-  position: absolute;
-  top: -31.5%;
-  clip-path: polygon(
-    1% 46%,
-    3.2% 39%,
-    3.2% 34%,
-    7% 31%,
-    9% 27%,
-    11% 25.5%,
-    22% 25%,
-    28% 22.6%,
-    31% 22%,
-    35% 19.5%,
-    38% 19%,
-    42% 20%,
-    46% 19%,
-    50% 17.5%,
-    54% 18%,
-    59% 20%,
-    65% 19.5%,
-    68% 20%,
-    71% 22.5%,
-    75% 23%,
-    80% 25.5%,
-    89% 26%,
-    92% 28%,
-    93% 31%,
-    97% 34%,
-    97% 39%,
-    99% 46%,
-    99% 50%,
-    97% 57%,
-    97% 65%,
-    95% 68%,
-    92% 72.5%,
-    50% 74%,
-    8% 72.5%,
-    3% 66%,
-    2.8% 57%,
-    1% 51%
-  );
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .navigation,
@@ -161,7 +120,7 @@
     gap: 0.35rem;
   }
   header .brand {
-    width: min(29vw, 7.7rem);
+    width: min(33vw, 7.7rem);
   }
   .cart {
     padding-inline: 0.55rem;
@@ -170,7 +129,7 @@
 }
 @media (max-width: 23rem) {
   header .brand {
-    width: 26vw;
+    width: 33vw;
   }
   .navigation {
     gap: 0.16rem;
@@ -186,7 +145,14 @@
 }
 
 @media (width < 48rem) {
-  header:has(.navigation) > div { padding-block: .375rem; }
-  header .brand { max-width: 7rem; }
-  .cart { min-height: 44px; padding-block: .45rem; }
+  header:has(.navigation) > div {
+    padding-block: 0.375rem;
+  }
+  header .brand {
+    max-width: 7.7rem;
+  }
+  .cart {
+    min-height: 44px;
+    padding-block: 0.45rem;
+  }
 }
