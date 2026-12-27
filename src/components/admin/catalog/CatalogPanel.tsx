@@ -27,6 +27,7 @@ import {
   status,
   localDate,
 } from "@/lib/admin/catalog/model";
+import {useMedia} from "../site/Picker";
 import { Editor } from "./Editor";
 import s from "./Catalog.module.css";
 
@@ -42,7 +43,7 @@ function stock(p: Item) {
   return p.active && p.published ? p.availability : "hidden";
 }
 export function CatalogPanel({
-  catalog,
+  catalog:source,
   initial,
   now,
 }: {
@@ -50,6 +51,8 @@ export function CatalogPanel({
   initial: Section;
   now: number;
 }) {
+  const {site}=useMedia();
+  const catalog:Catalog={...source,images:site.multimedia.filter(m=>m.active&&m.published&&m.kind==="image").map(m=>({id:m.id,path:m.path,title:m.title||undefined}))};
   const [section, setSection] = useState(initial),
     [filters, setFilters] = useState(blank),
     [page, setPage] = useState(0),

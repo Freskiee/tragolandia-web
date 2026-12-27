@@ -29,6 +29,7 @@ async function readRows(): Promise<
     site.revision
       ? site.multimedia.map((m) => ({
           ...m,
+          poster_path: site.multimedia.find(p=>p.id===site.positions?.["poster:"+m.id]?.media)?.path || m.poster_path,
           tg_business_media: site.slots.filter((l) => l.media_id === m.id),
         }))
       : publicRows<CatalogRows["media"]>(
@@ -82,7 +83,7 @@ export const getCatalog = cache(async (): Promise<PublicCatalog> => {
     catalog.reels = site.inicio.reels.flatMap((id) => {
       const m = find(id);
       return m
-        ? [{ id, title: mediaName(m), path: m.path, poster: m.poster_path ?? undefined }]
+        ? [{ id, title: mediaName(m), path: m.path, poster: find(site.positions?.['poster:'+id]?.media??null)?.path || m.poster_path || undefined }]
         : [];
     });
     const altByPath = Object.fromEntries(
@@ -98,6 +99,7 @@ export const getCatalog = cache(async (): Promise<PublicCatalog> => {
           ...p,
           places: p.deal.places,
           video: find(p.video_id)?.path,
+          poster: find(site.positions?.["poster:"+p.video_id]?.media??null)?.path,
           alt: image?.alt,
           tg_media: image ? { path: image.path } : null,
         };

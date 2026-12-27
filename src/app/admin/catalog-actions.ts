@@ -49,7 +49,7 @@ export async function saveCatalog(
     if (!equal(changes(original, draft).warnings, confirmed))
       return fail("Confirma cada cambio pendiente.");
     const payload = operation(original, draft);
-    const { data, error } = await account.client.rpc("tg_save_catalog", {
+    const { data, error } = await account.client.rpc(payload.section==="products" && "video_id" in draft && draft.video_id !== (original && "video_id" in original ? original.video_id : null) ? "tg_save_product_media" : "tg_save_catalog", {
       ...payload,
       original,
     });

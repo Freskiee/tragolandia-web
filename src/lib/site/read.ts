@@ -5,7 +5,10 @@ import { legacySite } from "./defaults";
 // 7.2 sigue operando durante la revisión de la migración. Otros errores impiden cotizar.
 export async function readSite() {
   try {
-    const data = await publicRows<Site>("rpc/tg_site");
+    const data = await publicRows<Site>("rpc/tg_media_site").catch(error => {
+      if(error.message==="Supabase HTTP 404") return publicRows<Site>("rpc/tg_site");
+      throw error;
+    });
     if (!data?.revision || data.negocio.hours.length !== 7) throw Error("Invalid settings");
     return hydrated(data);
   } catch (error) {

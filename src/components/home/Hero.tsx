@@ -1,8 +1,9 @@
+import type {Site} from "@/lib/site/model";
 import Link from "next/link";
 import { DrinkDisplay } from "./DrinkDisplay";
 import styles from "./Hero.module.css";
 
-export function Hero() {
+export function Hero({site}:{site:Site}) {
   return (
     <section className={styles.hero} aria-labelledby="slogan">
       <div className={styles.lights} aria-hidden="true" />
@@ -46,7 +47,7 @@ export function Hero() {
             </svg>
           </Link>
         </div>
-        <DrinkDisplay />
+        <DrinkDisplay site={site} />
       </div>
     </section>
   );

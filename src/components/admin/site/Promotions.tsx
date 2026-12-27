@@ -130,13 +130,13 @@ export function Promotion({ value: v, patch, site, catalog }: Form<Promo>) {
             set={(terms) => patch({ terms: terms || null })}
           />
           <Pick
-            kind="image"
+            destination={"promotions:"+v.id+":image_id"} kind="image"
             site={site}
             id={v.image_id}
             set={(x) => patch({ image_id: x || null })}
           />
           <Pick
-            kind="video"
+            destination={"promotions:"+v.id+":video_id"} kind="video"
             site={site}
             id={v.video_id}
             set={(x) => patch({ video_id: x || null })}

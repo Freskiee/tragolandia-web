@@ -1,7 +1,9 @@
 import { business as contact } from "@/data/business";
 import type { Promotion } from "@/types/menu";
 import Image from "next/image";
-import type { Business } from "@/lib/site/model";
+import { facadePhoto,placement } from "@/lib/site/facade";
+import { FacadeImage,ManagedImage } from "./FacadeImage";
+import type { Business, Site } from "@/lib/site/model";
 import styles from "./Fair.module.css";
 
 export function Prize({
@@ -54,7 +56,7 @@ export function Prize({
                     controls
                     preload="none"
                     playsInline
-                    src={p.video}
+                    src={p.video} poster={(p as Promotion & {poster?:string}).poster}
                     aria-label={p.title}
                   />
                 )}
@@ -135,23 +137,18 @@ export function OrderSteps() {
   );
 }
 
-export function Events({
-  photos,
-  business,
-}: {
-  business: Business;
-  photos: Record<string, string>;
-}) {
+export function Events({site,business}:{site:Site;business:Business}) {
+  const photo=placement(site,"events"),video=placement(site,"eventVideo");
   return (
     <section id="eventos" className={styles.events} aria-labelledby="events-title">
       <div className={styles.eventPhoto}>
-        <Image
-          unoptimized={photos["home-7"]?.startsWith("/media/files/")}
-          src={photos["home-7"] ?? "/images/inicio/para-llevar.webp"}
+        {video.path?<video style={{width:"100%",height:"100%",objectFit:"contain"}} playsInline controls preload="none" poster={photo.path} src={video.path} aria-label={video.alt}/>:<ManagedImage fallbackPath="/images/inicio/para-llevar.webp"
+          unoptimized={photo.path.startsWith("/media/files/")}
+          src={photo.path}
           fill
-          alt="Dos bebidas con gomitas y escarchado en un portavasos de Tragolandia"
+          alt={photo.alt}
           sizes="(min-width: 768px) 50vw, 100vw"
-        />
+        />}
       </div>
       <div className={styles.eventText}>
         <p className={styles.kicker}>La feria va a tu fiesta</p>
@@ -185,13 +182,8 @@ export function Events({
   );
 }
 
-export function Venue({
-  photos,
-  business,
-}: {
-  business: Business;
-  photos: Record<string, string>;
-}) {
+export function Venue({ site, business }: { site: Site; business: Business; photos: Record<string, string> }) {
+  const facade = facadePhoto(site),inside=placement(site,"inside"),ducks=placement(site,"ducks");
   return (
     <section className={`shell ${styles.venue}`} id="ubicacion" aria-labelledby="venue-title">
       <h2 id="venue-title" className="fair-title">
@@ -202,26 +194,19 @@ export function Venue({
         mexicana y los patitos de la barra.
       </p>
       <div className={styles.gallery}>
-        <Image
-          unoptimized={photos["home-4"]?.startsWith("/media/files/")}
-          src={photos["home-4"] ?? "/images/inicio/fachada.webp"}
-          alt="Marquesina iluminada de Tragolandia sobre la entrada"
-          width={800}
-          height={1067}
-          sizes="(min-width: 768px) 31vw, 90vw"
-        />
-        <Image
-          unoptimized={photos["home-5"]?.startsWith("/media/files/")}
-          src={photos["home-5"] ?? "/images/inicio/feria.webp"}
-          alt="Interior del local con murales de feria y luces de colores"
+        <FacadeImage key={facade.path} src={facade.path} alt={facade.alt} />
+        <ManagedImage fallbackPath="/images/inicio/feria.webp"
+          unoptimized={inside.path?.startsWith("/media/files/")}
+          src={inside.path ?? "/images/inicio/feria.webp"}
+          alt={inside.alt}
           width={1280}
           height={960}
           sizes="(min-width: 768px) 40vw, 46vw"
         />
-        <Image
-          unoptimized={photos["home-6"]?.startsWith("/media/files/")}
-          src={photos["home-6"] ?? "/images/inicio/patitos.webp"}
-          alt="Colección de patitos de colores en la vitrina"
+        <ManagedImage fallbackPath="/images/inicio/patitos.webp"
+          unoptimized={ducks.path?.startsWith("/media/files/")}
+          src={ducks.path ?? "/images/inicio/patitos.webp"}
+          alt={ducks.alt}
           width={800}
           height={1067}
           sizes="(min-width: 768px) 22vw, 46vw"

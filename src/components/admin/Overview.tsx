@@ -107,10 +107,10 @@ export function Overview({ data }: { data: Data }) {
       <section className={s.shortcuts}>
         <h2>Accesos rápidos</h2>
         <div>
-          {links.map((l) => (
+          {links.map((l,i) => (
             <a key={l.url} href={l.url} target="_blank" rel="noopener">
               <Image
-                src={"/images/inicio/" + l.photo}
+                unoptimized={data.photos[i]?.startsWith("/media/files/")} src={data.photos[i]||"/images/inicio/" + l.photo}
                 alt=""
                 width={128}
                 height={128}

@@ -134,35 +134,7 @@ export function Season({
     </label>
   );
 }
-export function Pick({
-  kind,
-  id,
-  site,
-  set,
-  required = false,
-}: {
-  kind: Asset["kind"];
-  id: string | null;
-  site: Site;
-  set: (v: string) => void;
-  required?: boolean;
-}) {
-  return (
-    <label>
-      {{ image: "Fotografía", audio: "Canción", video: "Video" }[kind]}
-      <select value={id ?? ""} required={required} onChange={(e) => set(e.target.value)}>
-        <option value="">{required ? "Selecciona un recurso" : "Ninguno"}</option>
-        {site.multimedia
-          .filter((m) => m.kind === kind && m.published && m.active)
-          .map((m) => (
-            <option value={m.id} key={m.id}>
-              {mediaName(m)}
-            </option>
-          ))}
-      </select>
-    </label>
-  );
-}
+export { Picker as Pick } from "./Picker";
 export function Preview({
   m,
   small = false,

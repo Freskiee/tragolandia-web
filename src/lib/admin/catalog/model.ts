@@ -93,6 +93,7 @@ export const fields: Record<string, string> = {
   price_mxn: "Precio base",
   presentation: "Tamaño",
   image_id: "Fotografía",
+  video_id: "Video de preparación",
   contains_alcohol: "Contiene alcohol",
   availability: "Disponibilidad",
   featured: "Destacado",

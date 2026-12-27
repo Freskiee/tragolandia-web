@@ -42,7 +42,7 @@ export function VideoPlayer({ clip }: { clip: Reel }) {
         <button type="button" onClick={play} aria-label={"Reproducir video: " + clip.title}>
           {!clip.path || clip.poster ? (
             <Image
-              src={clip.poster ?? path + ".webp"}
+              unoptimized={clip.poster?.startsWith('/media/files/')} src={clip.poster ?? path + ".webp"}
               fill
               alt=""
               sizes="(min-width: 800px) 340px, 76vw"

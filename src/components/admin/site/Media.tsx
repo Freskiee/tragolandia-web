@@ -1,3 +1,5 @@
+import {Assignment} from "./FacadeEditor";
+import { originals, type Destination } from "@/lib/site/facade";
 import { useState, useEffect } from "react";
 import { Search } from "lucide-react";
 import { mediaName, type Asset } from "@/lib/site/model";
@@ -27,6 +29,7 @@ function usage({ site, catalog }: Context, id: string) {
     ...site.promociones
       .filter((x) => x.image_id === id || x.video_id === id)
       .map((x) => "Promoción " + x.title),
+    ...Object.entries(site.positions||{}).filter(([,p])=>p.media===id).map(([k])=>originals[k as Destination]?.[0] || "Miniatura · "+k.slice(7)),
     ...site.slots
       .filter(
         (x) =>
@@ -34,7 +37,7 @@ function usage({ site, catalog }: Context, id: string) {
           !(x.slot === "song" && site.musica.audio === id) &&
           !(x.slot === "reel" && site.inicio.reels.includes(id)),
       )
-      .map((x) => "Tienda · " + x.slot),
+      .map((x) => x.slot === "home" && x.position === 4 ? "Fachada original · Portada" : x.slot==="home" ? ({5:"Interior",6:"Vitrina",7:"Eventos"}[x.position]||"Portada")+" · original" : "Tienda · " + x.slot),
     ...(site.inicio.banners.some((b) => b.media === id) ? ["Banner"] : []),
     ...(site.inicio.reels.includes(id) ? ["Reels"] : []),
     ...(site.musica.audio === id ? ["Reproductor"] : []),
@@ -166,14 +169,19 @@ export function MediaEditor({
     };
   }, [file]);
   const refs = usage(ctx, v.id),
-    logo = ctx.site.slots.some((x) => x.media_id === v.id && x.slot === "logo");
+    logo = ctx.site.slots.some((x) => x.media_id === v.id && x.slot === "logo"),
+    facade = ctx.site.slots.some(
+      (x) => x.media_id === v.id && x.slot === "home" && x.position === 4,
+    );
   return (
     <div className={s.two}>
       <div className={s.block}>
+        {(v as Asset & {restore?:number}).restore!=null&&!file&&<p role="status">Versión anterior seleccionada. Guardar restaurará el archivo en todos sus usos. Descarta para cancelar.</p>}
         <h2>{v.path ? "Detalles del recurso" : "Nuevo recurso"}</h2>
+        {facade && <a href="/admin/inicio">Cambiar la fachada desde Portada →</a>}
         {!logo && (
           <label>
-            {v.path ? "Reemplazar archivo" : "Elegir archivo"}
+            {v.path ? "Reemplazar archivo en todos los usos" : "Elegir archivo"}
             <input
               type="file"
               required={!v.path}
@@ -235,7 +243,9 @@ export function MediaEditor({
         />
       </div>
       <div className={s.block}>
-        {(file || v.path) && <Preview m={v} url={file ? url : undefined} />}
+        {(file || v.path) && <Preview m={file ? v : {...v,...ctx.site.history?.["file:"+v.id]?.[(v as Asset & {restore?:number}).restore??-1]}} url={file ? url : undefined} />}
+        {v.kind==="video" && v.path && <Assignment slot={`poster:${v.id}`} dirty={()=>patch({})}/>}
+        {!file && ctx.site.history?.["file:"+v.id]?.map((item,i)=><button className={s.row} type="button" key={i} onClick={()=>patch({restore:i} as Partial<Asset>)}>Recuperar versión global {i+1} · {item.title}</button>)}
         <h2>Usos del archivo</h2>
         {refs.map((x, i) => (
           <p key={i}>{x}</p>

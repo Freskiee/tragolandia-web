@@ -14,6 +14,7 @@ import {
   type Music,
   type Delivery,
 } from "@/lib/site/model";
+import {useMedia} from "./Picker";
 import { Library, MediaEditor } from "./Media";
 import { Offers, Promotion } from "./Promotions";
 import { Service, Song, Shop } from "./Settings";
@@ -51,7 +52,8 @@ async function prepare(file: File) {
   return file;
 }
 export function SitePanel({ section, ...ctx }: Context & { section: Section }) {
-  const { site } = ctx;
+  const {site,assignments,reset,busy:uploading}=useMedia();
+  ctx={...ctx,site};
   const media = section === "multimedia",
     offers = section === "promociones";
   const [draft, set] = useState<Draft | null>(media || offers ? null : site[section]);
@@ -78,6 +80,7 @@ export function SitePanel({ section, ...ctx }: Context & { section: Section }) {
     }
   }, [section]);
   function open(v: Draft | null) {
+    reset();
     set(v);
     select(undefined);
     report("");
@@ -116,7 +119,7 @@ export function SitePanel({ section, ...ctx }: Context & { section: Section }) {
   }
   async function save(e: FormEvent) {
     e.preventDefault();
-    if (busy || !site.revision || !draft || conflict) return;
+    if (uploading || busy || !site.revision || !draft || conflict) return;
     if (
       !confirm(
         media && file && (draft as Asset).path
@@ -132,8 +135,17 @@ export function SitePanel({ section, ...ctx }: Context & { section: Section }) {
     try {
       const form = new FormData();
       form.set("section", section);
+      form.set("assignments",JSON.stringify(assignments));
+      const restore=(draft as Asset & {restore?:number}).restore;
+      if(media && (file||restore!=null) && (draft as Asset).path){
+        if(restore!=null&&!file){
+          if(!confirm("¿Restaurar esta versión en TODOS los usos?"))return;
+          form.set("restore",String(restore));
+        }
+        form.set("confirmation",(draft as Asset).id);
+      }
       form.set("revision", site.revision);
-      form.set("draft", JSON.stringify(draft));
+      form.set("draft", JSON.stringify(draft,(k,v)=>k==="restore"?undefined:v));
       if (file) form.set("file", await prepare(file));
       const res = await fetch("/admin/archivos", { method: "POST", body: form });
       const data = await res.json();
@@ -242,7 +254,7 @@ export function SitePanel({ section, ...ctx }: Context & { section: Section }) {
               <button
                 type="submit"
                 className={c.primary}
-                disabled={!site.revision || busy || conflict || !dirty}
+                disabled={uploading || !site.revision || busy || conflict || !dirty}
               >
                 <Save size={18} />
                 {busy ? "Guardando…" : "Guardar cambios"}

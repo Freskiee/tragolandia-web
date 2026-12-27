@@ -1,3 +1,5 @@
+import {getCatalog} from "./catalog";
+import {placement} from "./site/facade";
 import "server-only";
 import type { Metadata } from "next";
 
@@ -7,11 +9,13 @@ export const themeColor = "#070e29";
 export const preview = process.env.TG_PREVIEW === "1";
 export const description = "Tragolandia en Querétaro, México. Bebidas PA' TODOS, PA' LLEVAR.";
 
-export function publicMetadata(path: "/" | "/menu", title: string, summary: string): Metadata {
+export async function publicMetadata(path: "/" | "/menu", title: string, summary: string): Promise<Metadata> {
+  const {site}=await getCatalog();
+  const social=site && placement(site,"social");
   const url = new URL(path, siteUrl);
   const image = {
-    url: new URL("/brand/feria-78.jpg", siteUrl),
-    alt: "Letrero de Tragolandia entre dos bebidas con patitos, bajo luces de feria en Querétaro",
+    url: new URL(social?.asset ? "/compartir?v="+encodeURIComponent(social.path.split("/").pop()!) : "/brand/feria-78.jpg", siteUrl),
+    alt: social?.asset ? social.alt : "Letrero de Tragolandia entre dos bebidas con patitos, bajo luces de feria en Querétaro",
     type: "image/jpeg",
     width: 1200,
     height: 630,

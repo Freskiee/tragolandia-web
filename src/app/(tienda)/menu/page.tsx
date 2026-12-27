@@ -5,7 +5,7 @@ import { CatalogBrowser } from "@/components/menu/CatalogBrowser";
 import { getCatalog } from "@/lib/catalog";
 import styles from "@/components/menu/Catalog.module.css";
 
-export const metadata = publicMetadata(
+export const generateMetadata = () => publicMetadata(
   "/menu",
   "Menú | Tragolandia",
   "Consulta precios, presentaciones y sabores de Tragolandia en Querétaro. Filtra las bebidas con o sin alcohol.",

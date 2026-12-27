@@ -13,7 +13,7 @@ import {
   type Season,
   type Kind,
 } from "@/lib/admin/catalog/model";
-import { Thumbnail } from "./Thumbnail";
+import { Picker } from "../site/Picker";
 import s from "./Catalog.module.css";
 
 function Money({
@@ -38,53 +38,6 @@ function Money({
         onChange={(e) => change(e.target.value === "" ? null : e.target.valueAsNumber)}
       />
     </label>
-  );
-}
-function Photo({
-  catalog,
-  id,
-  onChange,
-}: {
-  catalog: Catalog;
-  id: string | null;
-  onChange: (id: string | null) => void;
-}) {
-  return (
-    <div>
-      <div className={s.photo}>
-        <Thumbnail catalog={catalog} id={id} size={58} />
-        <label>
-          Fotografía
-          <select value={id ?? ""} onChange={(e) => onChange(e.target.value || null)}>
-            <option value="">Sin fotografía propia</option>
-            {catalog.images.map((i) => (
-              <option key={i.id} value={i.id}>
-                {i.title || i.path.split("/").pop()?.split(".")[0].replaceAll("-", " ")}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <details>
-        <summary>Ver fotografías disponibles</summary>
-        <div className={s.gallery}>
-          {catalog.images.map((image) => (
-            <button
-              type="button"
-              key={image.id}
-              aria-pressed={image.id === id}
-              onClick={() => onChange(image.id)}
-            >
-              <Thumbnail catalog={catalog} id={image.id} size={72} />
-              <span>
-                {image.title ||
-                  image.path.split("/").pop()?.split(".")[0].replaceAll("-", " ")}
-              </span>
-            </button>
-          ))}
-        </div>
-      </details>
-    </div>
   );
 }
 function Move({
@@ -159,7 +112,8 @@ function ProductFields({
     patch({ formats: r.formats.map((f, j) => (i === j ? { ...f, ...obj } : f)) });
   return (
     <>
-      <Photo catalog={catalog} id={r.image_id} onChange={(image_id) => patch({ image_id })} />
+      <Picker destination={"products:"+r.id+":image_id"} kind="image" id={r.image_id} set={x=>patch({image_id:x||null})}/>
+      <Picker destination={"products:"+r.id+":video_id"} label="Video de preparación" kind="video" id={r.video_id??null} set={x=>patch({video_id:x||null})}/>
       <label>
         Nombre del producto
         <input
@@ -381,11 +335,7 @@ function ProductFields({
               />
             </label>
           </div>
-          <Photo
-            catalog={catalog}
-            id={v.image_id}
-            onChange={(image_id) => variant(i, { image_id })}
-          />
+          <Picker destination={"variants:"+r.id+":"+v.name+":image_id"} kind="image" id={v.image_id} set={x=>variant(i,{image_id:x||null})}/>
           <Move
             i={i}
             n={r.variants.length}
@@ -560,11 +510,7 @@ export function FormFields({
                   {kind(row) === "food" && <option value="food">Alimento</option>}
                 </select>
               </label>
-              <Photo
-                catalog={catalog}
-                id={row.image_id}
-                onChange={(image_id) => patch({ image_id })}
-              />
+              <Picker destination={"categories:"+row.id+":image_id"} kind="image" id={row.image_id} set={x=>patch({image_id:x||null})}/>
             </>
           ) : (
             <label>

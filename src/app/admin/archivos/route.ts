@@ -42,26 +42,38 @@ export async function POST(request: Request) {
     const draft = parsed.data;
     const file = body.get("file");
     const db = account.client;
-    if (file instanceof File && "kind" in draft) {
-      const { data, error } = await db.rpc("tg_site");
+    const asset = "kind" in draft ? draft : null;
+    const confirmation = String(body.get("confirmation") || "");
+    const assignments = JSON.parse(String(body.get("assignments") || "{}"));
+    if (!assignments || typeof assignments !== "object" || Array.isArray(assignments) ||
+        Object.values(assignments).some(x=>!x || typeof x!=="object" || !("alt" in x) || typeof x.alt!=="string" || x.alt.length>400 || !("media" in x) || (x.media!==null && typeof x.media!=="string")))
+      return fail("Revisa las asignaciones.");
+    if (file instanceof File && !asset) return fail("Revisa la fotografía seleccionada.");
+    if (file instanceof File && asset) {
+      const { data, error } = await db.rpc("tg_media_site");
       if (error || data?.revision !== revision)
         return fail(
           "Otra sesión guardó cambios. Revisa la versión actual antes de continuar.",
           409,
         );
-      const upload = await optimize(file, draft.kind).catch(() => null);
+      const upload = await optimize(file, asset.kind).catch(() => null);
       if (!upload)
         return fail(
           "Archivo inválido. Usa JPG, PNG o WebP, MP4 H.264 hasta 1080p o MP3 de hasta 4 MB.",
         );
-      draft.path = "/media/files/" + upload.name;
-      draft.bytes = upload.bytes.length;
-      const match = (data as Site).multimedia.find((m) => m.path === draft.path);
-      if (match && match.id !== draft.id)
+      asset.path = "/media/files/" + upload.name;
+      asset.bytes = upload.bytes.length;
+      const match = (data as Site).multimedia.find((m) => m.path === asset.path);
+      if (match && !match.active) return fail("Este archivo está archivado. En Multimedia selecciona Archivados y recupera la ficha existente.");
+      if (match && match.id !== asset.id)
         return fail(
           "Ya existe en la biblioteca. Reutiliza " + (match.title || match.id) + ".",
         );
       if (!match) {
+        if (asset.path && (data as Site).multimedia.some(m=>m.id===asset.id) && confirmation!==asset.id)
+          return fail("Confirma el reemplazo global.");
+        const reserved=await db.rpc("tg_reserve_media",{resource:asset.path});
+        if(reserved.error) return fail("No se pudo reservar el archivo.");
         const storage = db.storage.from(bucket);
         const result = await storage.upload(upload.name, upload.bytes, {
           upsert: false,
@@ -74,7 +86,9 @@ export async function POST(request: Request) {
           );
       }
     }
-    const { error } = await db.rpc("tg_save_site", { section, revision, draft });
+    const restore=body.get("restore");
+    const {data:site,error}=await db.rpc("tg_save_media",{section,revision,
+      draft:restore===null?draft:{...draft,restore:Number(restore)},assignments,confirmation});
     if (error) {
       if (error.message === "stale_catalog")
         return fail(
@@ -90,7 +104,7 @@ export async function POST(request: Request) {
       return fail("No se guardó. Revisa los datos y las referencias seleccionadas.");
     }
     revalidateTag("tg-catalog", { expire: 0 });
-    return Response.json({ ok: true });
+    return Response.json({ ok: true, site });
   } catch {
     return fail(
       "No se pudo confirmar el guardado. Revisa el estado en otra pestaña antes de repetirlo.",

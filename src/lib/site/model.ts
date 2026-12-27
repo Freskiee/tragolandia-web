@@ -101,7 +101,10 @@ export type Home = {
 };
 export type Music = { enabled: boolean; title: string; audio: string; volume: number };
 export type Settings = { negocio: Business; inicio: Home; musica: Music; servicio: Delivery };
+export type Placement = {media:string|null; alt:string};
 export type Site = Settings & {
+  positions?: Record<string,Placement>;
+  history?: Record<string,(Placement & Partial<Asset>)[]>;
   revision: string;
   multimedia: Asset[];
   promociones: Promo[];

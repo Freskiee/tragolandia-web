@@ -1,4 +1,5 @@
 "use client";
+import {useMedia} from "../site/Picker";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { X, ArrowRight, Check, Eye, AlertTriangle } from "lucide-react";
 import {
@@ -77,6 +78,7 @@ export function Editor({
     [marked, mark] = useState<string[]>([]);
   const [latest, conflict] = useState<Row | null>(null),
     [choices, choose] = useState<Record<string, string>>({});
+  const {busy:uploading}=useMedia();
   const dirty = !base || !equal(r, base);
   const keys = base ? diff(base, r) : Object.keys(fields).filter((k) => value(r, k) != null);
   const remote = base && latest ? diff(base, latest) : [];
@@ -100,7 +102,7 @@ export function Editor({
     return () => window.removeEventListener("beforeunload", guard);
   }, [dirty]);
   function cancel() {
-    if (!busy && (!dirty || window.confirm("¿Descartar los cambios sin guardar?")))
+    if (!uploading && !busy && (!dirty || window.confirm("¿Descartar los cambios sin guardar?")))
       close(false);
   }
   function stage(next: boolean) {
@@ -310,7 +312,7 @@ export function Editor({
             <>
               <button
                 type="button"
-                disabled={busy}
+                disabled={uploading || busy}
                 className={s.secondary}
                 onClick={() => (review ? stage(false) : cancel())}
               >
@@ -320,7 +322,7 @@ export function Editor({
                 <button
                   key="save"
                   type="button"
-                  disabled={busy || !keys.length || warnings.some((w) => !marked.includes(w))}
+                  disabled={uploading || busy || !keys.length || warnings.some((w) => !marked.includes(w))}
                   className={s.primary}
                   onClick={submit}
                 >

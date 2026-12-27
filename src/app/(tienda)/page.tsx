@@ -10,7 +10,7 @@ import { Menu, Featured } from "@/components/home/Menu";
 import { Prize, OrderSteps, Events, Venue } from "@/components/home/Fair";
 import { getCatalog } from "@/lib/catalog";
 
-export const metadata = publicMetadata(
+export const generateMetadata = () => publicMetadata(
   "/",
   "Tragolandia | Bebidas para llevar en Querétaro",
   description,
@@ -23,7 +23,7 @@ export default async function Home() {
   const { inicio, negocio } = site;
   const now = new Date().getTime();
   const sections = {
-    hero: <Hero />,
+    hero: <Hero site={site} />,
     menu: <Menu categories={categories} />,
     featured: <Featured products={products} />,
     special: <Mamalona drink={products.find((p) => p.id === "tg-090")} />,
@@ -34,9 +34,9 @@ export default async function Home() {
       />
     ),
     steps: <OrderSteps />,
-    events: <Events business={negocio} photos={catalog.photos} />,
+    events: <Events business={negocio} site={site} />,
     reels: <Reels products={products} reels={catalog.reels} />,
-    venue: <Venue business={negocio} photos={catalog.photos} />,
+    venue: <Venue business={negocio} photos={catalog.photos} site={site} />,
   };
   return (
     <main>

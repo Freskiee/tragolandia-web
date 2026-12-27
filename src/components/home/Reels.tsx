@@ -33,7 +33,7 @@ export function Mamalona({ drink }: { drink?: Product }) {
         {drink.preparationVideo && (
           <figure className={styles.prep}>
             <VideoPlayer clip={drink.preparationVideo} />
-            <figcaption>Preparación con Miller · Sin sonido</figcaption>
+            <figcaption>{drink.preparationVideo.path?.startsWith("/media/files/") || drink.preparationVideo.id!=="mamalona" ? drink.preparationVideo.title : "Preparación con Miller · Sin sonido"}</figcaption>
           </figure>
         )}
       </div>
@@ -56,7 +56,7 @@ export function Reels({ products, reels }: { products: Product[]; reels: Reel[] 
           Así se vive <span className="text-sun">Tragolandia</span>
         </h2>
         <div className={styles.gallery}>
-          {clips.map((clip) => (
+          {clips.filter((c,i)=>clips.findIndex(x=>x.id===c.id)===i&&!products.some(p=>p.id==="tg-090"&&p.preparationVideo?.id===c.id)).map((clip) => (
             <figure key={clip.id}>
               <VideoPlayer clip={clip} />
               <figcaption>{clip.title}</figcaption>

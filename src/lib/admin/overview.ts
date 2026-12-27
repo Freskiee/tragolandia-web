@@ -1,3 +1,5 @@
+import {getCatalog} from "@/lib/catalog";
+import {placement} from "@/lib/site/facade";
 import "server-only";
 import { defaultDeal, running } from "@/lib/site/model";
 import { requireAdmin } from "./session";
@@ -63,7 +65,9 @@ export async function getOverview() {
     else if (p.availability === "unavailable") counts.unavailable++;
     else counts.pending++;
   }
+  const {site,categories:sections,promotions}=await getCatalog();
   return {
+    photos:[sections.find(c=>c.id==="mojitos")?.image,promotions.find(p=>p.id==="patito-premiado")?.tg_media?.path,site&&placement(site,"facade").path],
     counts,
     total: products.data.length,
     categories: categories.data.length,

@@ -13,6 +13,7 @@ import {
   replace,
   type Form,
 } from "./Fields";
+import { HomeMedia } from "./FacadeEditor";
 import s from "./Site.module.css";
 export function HomeEditor({ value: v, patch, catalog, site }: Form<Home>) {
   const [products, setProducts] = useState(catalog.products),
@@ -47,6 +48,7 @@ export function HomeEditor({ value: v, patch, catalog, site }: Form<Home>) {
   const media = (id: string) => site.multimedia.find((x) => x.id === id);
   return (
     <>
+      <HomeMedia dirty={()=>patch({})}/>
       <div className={s.two}>
         <div className={s.block}>
           <h2>Orden de la portada</h2>
@@ -135,7 +137,7 @@ export function HomeEditor({ value: v, patch, catalog, site }: Form<Home>) {
                     set={(title) => update({ title })}
                   />
                   <Pick
-                    kind="image"
+                    destination={"banners:"+i} kind="image"
                     site={site}
                     id={b.media}
                     set={(media) => update({ media })}
@@ -168,7 +170,7 @@ export function HomeEditor({ value: v, patch, catalog, site }: Form<Home>) {
             <Pick
               required
               site={site}
-              kind="video"
+              destination={"reels:"+i} kind="video"
               id={id}
               set={(x) => patch({ reels: v.reels.map((n, j) => (i === j ? x : n)) })}
             />

@@ -161,8 +161,14 @@
 }
 .gallery img:first-child {
   grid-column: 1/-1;
-  aspect-ratio: 1.6;
-  object-position: 50% 19%;
+  width: auto;
+  max-width: 100%;
+  justify-self: center;
+  aspect-ratio: auto;
+  object-fit: contain;
+  height: auto;
+  max-height: 72svh;
+  align-self: center;
 }
 
 @media (min-width: 48rem) {
@@ -215,6 +221,7 @@
     grid-template-rows: clamp(18rem, 30vw, 28rem);
   }
   .gallery img:first-child {
+    max-height: 100%;
     grid-column: auto;
   }
 }

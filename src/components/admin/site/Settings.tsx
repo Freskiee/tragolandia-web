@@ -1,3 +1,4 @@
+import {Assignment} from "./FacadeEditor";
 import { Music2 as MusicNote } from "lucide-react";
 import { useRef } from "react";
 import {
@@ -48,7 +49,7 @@ export function Shop({ value: v, patch, now }: Form<Business>) {
   return (
     <>
       <div className={s.block}>
-        <h2>Identidad y contacto</h2>
+        <h2>Identidad y contacto</h2><Assignment slot="social" dirty={()=>patch({})}/>
         <div className={s.grid}>
           {(
             [
@@ -216,7 +217,7 @@ export function Song({ value: v, site, patch }: Form<Music>) {
           set={(title) => patch({ title })}
         />
         <Pick
-          kind="audio"
+          destination="song" kind="audio"
           id={v.audio}
           site={site}
           required
