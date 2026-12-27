@@ -1,0 +1,6 @@
+# Conserva las rutas de los QR impresos. Netlify reenvía la consulta en el 301.
+[[redirects]]
+  from = "https://tragolandia.netlify.app/*"
+  to = "https://tragolandia.com/:splat"
+  status = 301
+  force = true
