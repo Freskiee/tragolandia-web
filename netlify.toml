@@ -4,3 +4,8 @@
   to = "https://tragolandia.com/:splat"
   status = 301
   force = true
+
+[[headers]]
+  for = "/admin.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json; charset=utf-8"
