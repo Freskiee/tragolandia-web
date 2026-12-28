@@ -16,7 +16,7 @@ export function Brand() {
 
 export function Header() {
   return (
-    <header className="relative z-10 border-b border-white/10 bg-night">
+    <header data-store-header="" className="relative z-10 border-b border-white/10 bg-night">
       <div className="shell flex items-center justify-between gap-4 py-3">
         <Brand />
         <Navigation />

@@ -41,8 +41,22 @@ body {
   margin-inline: auto;
 }
 
+/* En móvil la posición no depende de la hidratación, el audio ni la altura
+   variable de Safari. El scroll y el gesto de recarga siguen siendo nativos. */
+@media (width < 60rem) {
+  html:has(body > header[data-store-header]) {
+    scroll-padding-top: 6.75rem;
+  }
+  body > header[data-store-header] {
+    position: sticky;
+    top: 0;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+}
+
 /* Conserva el acceso al carrito y al reproductor, incluso al pausar con el panel abierto. */
-@media (min-height: 32rem) {
+@media (min-width: 60rem) and (min-height: 32rem) {
   html:has(
     header
       :is(
